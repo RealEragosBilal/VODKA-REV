@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.3 - VODKA-REV community and reproducible Windows builds
+
+- Added a direct JOIN FLUXER link to the VODKA-REV launcher community.
+- Pinned the Windows shader-pack fingerprint and DXC 1.9.2602.17 to make release packaging reproducible.
+
 ## 0.9.2 - Flat frame pacing, DualSense support, mod profiles and Vietnamese
 
 ⚠️ AMD Radeon support is experimental (RDNA 2 or newer). Even high-end GPUs may crash, show missing textures or fail to start. Start with FSR and frame generation off.

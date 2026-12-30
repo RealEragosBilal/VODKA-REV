@@ -2,10 +2,12 @@
 param(
     [string]$NotesFile,
     [string]$Dist,
-    [switch]$CheckAssets
+    [switch]$CheckAssets,
+    [switch]$SkipBuild
 )
 
 $ErrorActionPreference = 'Stop'
+$repository = 'RealEragosBilal/VODKA-REV'
 
 function Get-ReleaseAssetPaths([string]$Directory) {
     $sums = Join-Path $Directory 'SHA256SUMS.txt'
@@ -49,6 +51,10 @@ if ($CheckAssets) {
     return
 }
 
+if ($SkipBuild -and -not $Dist) {
+    throw 'Pass -Dist when using -SkipBuild.'
+}
+
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Push-Location -LiteralPath $repo
 try {
@@ -59,6 +65,7 @@ try {
     }
 
     $head = (& git rev-parse HEAD).Trim()
+    if ($LASTEXITCODE -ne 0) { throw 'Could not determine the current Git commit.' }
     $remoteLine = @(& git ls-remote origin refs/heads/main)
     if ($LASTEXITCODE -ne 0 -or $remoteLine.Count -eq 0) {
         throw 'Push the main branch to the VODKA-REV GitHub repository before publishing.'
@@ -74,27 +81,43 @@ try {
     $version = $match.Groups[1].Value
     $tag = "v$version"
 
-    & gh auth status
-    if ($LASTEXITCODE -ne 0) { throw 'Authenticate with GitHub CLI before publishing.' }
+    if (-not $env:GH_TOKEN -and -not $env:GITHUB_TOKEN) {
+        throw 'Set GH_TOKEN using a Jenkins Secret Text credential before publishing.'
+    }
+    & gh auth status --hostname github.com
+    if ($LASTEXITCODE -ne 0) { throw 'GitHub CLI authentication failed.' }
 
-    $tags = @(& gh release list --repo RealEragosBilal/VODKA-REV --limit 100 --json tagName --jq '.[].tagName')
+    $existingReleases = @(& gh release list --repo $repository --limit 100 --json tagName --jq '.[].tagName')
     if ($LASTEXITCODE -ne 0) { throw 'Could not list GitHub releases.' }
-    if ($tags -contains $tag) { throw "Release $tag already exists. Bump the version before publishing." }
+    if ($existingReleases -contains $tag) {
+        throw "GitHub release $tag already exists."
+    }
 
-    & (Join-Path $repo 'scripts/build-release.ps1')
-    if ($LASTEXITCODE -ne 0) { throw 'The VODKA-REV release build failed.' }
+    $existingTag = @(& git ls-remote --tags origin "refs/tags/$tag")
+    if ($LASTEXITCODE -ne 0) { throw "Could not check whether Git tag $tag exists." }
+    if ($existingTag.Count -gt 0) {
+        throw "Git tag $tag already exists. Choose a new project version before publishing."
+    }
 
-    $assets = @(Get-ReleaseAssetPaths (Join-Path $repo 'dist'))
+    if (-not $SkipBuild) {
+        & (Join-Path $repo 'scripts/build-release.ps1')
+        if ($LASTEXITCODE -ne 0) { throw 'The VODKA-REV release build failed.' }
+    }
+
+    $directoryPath = if ($Dist) { $Dist } else { Join-Path $repo 'dist' }
+    $directory = (Resolve-Path -LiteralPath $directoryPath).ProviderPath
+    $assets = @(Get-ReleaseAssetPaths $directory)
+
     $statusAfterBuild = @(& git status --porcelain)
     if ($LASTEXITCODE -ne 0 -or $statusAfterBuild.Count -gt 0) {
         throw 'The build changed tracked files. Review them before publishing.'
     }
 
-    $ghArgs = @('release', 'create', $tag, '--repo', 'RealEragosBilal/VODKA-REV') + $assets + @('--title', "VODKA-REV $tag")
+    $ghArgs = @('release', 'create', $tag, '--repo', $repository, '--target', $head) + $assets + @('--title', "VODKA-REV $tag")
     if ($NotesFile) {
         $ghArgs += @('--notes-file', (Resolve-Path -LiteralPath $NotesFile).Path)
     } else {
-        $ghArgs += @('--notes', "VODKA-REV $tag release. Downloads are verified with SHA256SUMS.txt.")
+        $ghArgs += '--generate-notes'
     }
 
     & gh @ghArgs
