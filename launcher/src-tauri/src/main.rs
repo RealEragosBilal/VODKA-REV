@@ -856,6 +856,7 @@ const COMMUNITY_LINKS: &[(&str, &str)] = &[
         "releases",
         "https://github.com/RealEragosBilal/VODKA-REV/releases",
     ),
+    ("fluxer", "https://fluxer.gg/RUG1vGpA"),
     ("report-issue", diagnostics::ISSUE_URL),
     ("website", "https://github.com/RealEragosBilal/VODKA-REV"),
     (

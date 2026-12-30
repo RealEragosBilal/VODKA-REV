@@ -1041,9 +1041,13 @@ function mountShell(): void {
         </nav>
         <div class="grow" data-tauri-drag-region></div>
         <div class="rail-links">
-          <button type="button" class="rail-link" data-action="open-link" data-link="website" aria-label="$tx('Open VODKA-REV on GitHub')}" title="$tx('VODKA-REV source code and releases')}">
+          <button type="button" class="rail-link" data-action="open-link" data-link="fluxer" aria-label="Join Fluxer" title="Join the VODKA-REV community on Fluxer">
+            <span class="rail-link-icon">${icons.fluxer}</span>
+            <span class="rail-link-text"><strong>JOIN FLUXER</strong><small>VODKA-REV Community</small></span>
+          </button>
+          <button type="button" class="rail-link" data-action="open-link" data-link="website" aria-label="${tx('Open VODKA-REV on GitHub')}" title="${tx('VODKA-REV source code and releases')}">
             <span class="rail-link-icon">GH</span>
-            <span class="rail-link-text"><strong>$tx('VODKA-REV on GitHub')}</strong><small>$tx('Source code and releases')}</small></span>
+            <span class="rail-link-text"><strong>${tx('VODKA-REV on GitHub')}</strong><small>${tx('Source code and releases')}</small></span>
           </button>
         </div>
       </header>

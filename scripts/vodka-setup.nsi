@@ -22,7 +22,7 @@ Unicode True
   !error "OUTFILE must be defined (/DOUTFILE=path)"
 !endif
 
-!define APP_NAME "VODKA"
+!define APP_NAME "VODKA-REV"
 !define PUBLISHER "skuza-oss"
 !define WEBSITE "https://vodka.build/"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
