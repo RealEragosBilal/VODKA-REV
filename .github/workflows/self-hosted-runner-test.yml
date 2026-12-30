@@ -1,0 +1,21 @@
+name: Self-hosted runner test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner-test:
+    name: Verify VODKA-REV self-hosted runner
+    runs-on: [self-hosted, Windows, X64, VODKA-REV]
+    steps:
+      - name: Show runner environment
+        shell: powershell
+        run: |
+          Write-Host "Runner: $env:RUNNER_NAME"
+          Write-Host "OS: $env:RUNNER_OS"
+          Write-Host "Architecture: $env:RUNNER_ARCH"
+          Write-Host "Computer: $env:COMPUTERNAME"
+          Get-PSDrive C | Select-Object Name, @{Name='FreeGB';Expression={[math]::Round($_.Free/1GB,1)}}
