@@ -1,0 +1,21 @@
+name: Self-hosted basic runner test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner-test:
+    name: Basic self-hosted runner check
+    runs-on: self-hosted
+    steps:
+      - name: Confirm runner execution
+        shell: powershell
+        run: |
+          Write-Host "SELF-HOSTED RUNNER EXECUTED THIS JOB"
+          Write-Host "Runner: $env:RUNNER_NAME"
+          Write-Host "Computer: $env:COMPUTERNAME"
+          Write-Host "OS: $env:RUNNER_OS"
+          Write-Host "Architecture: $env:RUNNER_ARCH"
