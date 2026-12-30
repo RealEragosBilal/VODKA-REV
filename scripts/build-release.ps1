@@ -391,6 +391,10 @@ if ($SkipBuild) {
         $buildId = $commit.Substring(0, 12) + '-' + (Get-Date).ToUniversalTime().ToString('yyyyMMddHHmmss')
     }
     $dxc = Find-Dxc
+    $dxcProductVersion = (Get-Item -LiteralPath $dxc).VersionInfo.ProductVersion
+    if ($dxcProductVersion -notmatch '^1\.9\.2602\.17(?:\s|$)') {
+        throw "Unsupported DXC version '$dxcProductVersion' at '$dxc'. VODKA-REV releases require DXC 1.9.2602.17."
+    }
     & $dxc -help | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "DXC failed to start at '$dxc'." }
 
