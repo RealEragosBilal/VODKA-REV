@@ -460,7 +460,10 @@ pub(crate) fn check_usable(source: &Path, data_dir: &Path) -> Result<()> {
     let real = saves.join(PROFILE).join(CONFIGURATION);
     let containers = found.slots.values().map(|slot| slot.root.as_path());
     let parents = slot.root.ancestors().skip(1).take(3);
-    for dir in containers.chain(parents).chain(plain_dir(&real).then_some(real.as_path())) {
+    for dir in containers
+        .chain(parents)
+        .chain(plain_dir(&real).then_some(real.as_path()))
+    {
         tempfile::tempfile_in(dir)
             .ok()
             .with_context(|| format!("VODKA cannot write to the folder {}.", dir.display()))?;
@@ -548,7 +551,10 @@ fn revisions(inventory: &Inventory) -> Result<Vec<SlotRevision>> {
             let metadata = entry.metadata()?;
             if metadata.is_file() && !linked(&metadata) {
                 let name = entry.path().strip_prefix(&storage.root)?.to_owned();
-                files.insert(name, FileRevision::new(metadata.modified()?, metadata.len()));
+                files.insert(
+                    name,
+                    FileRevision::new(metadata.modified()?, metadata.len()),
+                );
             }
         }
         revisions.push(SlotRevision {
@@ -789,7 +795,10 @@ mod tests {
         let revision = FileRevision::new(modified, 123);
         assert_eq!((revision.secs, revision.nanos), (-2, 750_000_000));
         let json = serde_json::to_string(&revision).unwrap();
-        assert_eq!(serde_json::from_str::<FileRevision>(&json).unwrap(), revision);
+        assert_eq!(
+            serde_json::from_str::<FileRevision>(&json).unwrap(),
+            revision
+        );
     }
 
     #[test]
@@ -1242,7 +1251,11 @@ mod tests {
         let second = played.join("SARC0002/save");
         write(&second, b"story");
         check_usable(&source, &current).unwrap();
-        let held = fs::OpenOptions::new().read(true).share_mode(0).open(&second).unwrap();
+        let held = fs::OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .open(&second)
+            .unwrap();
         let error = check_usable(&source, &current).unwrap_err();
         assert!(error.to_string().contains("SARC0002"), "{error}");
         drop(held);
@@ -1274,7 +1287,10 @@ mod tests {
     fn slots_of_the_old_configuration_count_until_the_game_has_its_own() {
         let temp = tempfile::tempdir().unwrap();
         let profile = temp.path().join(PROFILE);
-        write(&profile.join(OLD_CONFIGURATION).join("SARC0001/save"), b"old");
+        write(
+            &profile.join(OLD_CONFIGURATION).join("SARC0001/save"),
+            b"old",
+        );
         assert_eq!(shown_slots(temp.path()).0, 1);
         write(&profile.join(CONFIGURATION).join("SARC0002/save"), b"new");
         write(&profile.join(CONFIGURATION).join("SARC0003/save"), b"new");
@@ -1323,7 +1339,8 @@ mod tests {
         write(&backup.join("old"), b"original");
         // Simulate another writer recreating the active tree during the swap.
         write(&active.join("new"), b"other");
-        let error = install_or_restore(&title.join("missing"), &active, Some(&backup), "Restore").unwrap_err();
+        let error = install_or_restore(&title.join("missing"), &active, Some(&backup), "Restore")
+            .unwrap_err();
         assert!(error.to_string().contains(&backup.display().to_string()));
         assert_eq!(fs::read(backup.join("old")).unwrap(), b"original");
         assert_eq!(fs::read(active.join("new")).unwrap(), b"other");

@@ -12,9 +12,10 @@ pub(crate) fn start_fixture<T>(mut start: impl FnMut() -> std::io::Result<T>) ->
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
     loop {
         match start() {
-            Err(error) if cfg!(target_os = "linux")
-                && error.kind() == std::io::ErrorKind::ExecutableFileBusy
-                && std::time::Instant::now() < deadline =>
+            Err(error)
+                if cfg!(target_os = "linux")
+                    && error.kind() == std::io::ErrorKind::ExecutableFileBusy
+                    && std::time::Instant::now() < deadline =>
             {
                 std::thread::sleep(std::time::Duration::from_millis(10));
             }
@@ -283,12 +284,18 @@ fn launcher_palettes_and_legacy_colors_round_trip() {
 fn retired_mission_choices_never_hide_saved_preferences() {
     let temp = tempfile::tempdir().unwrap();
     for choice in ["catering", "scriptRead", "unknown"] {
-        let saved = json!({"missionGuard": choice, "language": "de", "launch": {"steadierSound": true}});
+        let saved =
+            json!({"missionGuard": choice, "language": "de", "launch": {"steadierSound": true}});
         fs::write(temp.path().join("launcher-config.json"), saved.to_string()).unwrap();
         let config = Config::read_saved(temp.path()).unwrap().unwrap();
         assert_eq!(config.language, "de");
         assert!(config.launch.steadier_sound);
-        assert!(serde_json::to_value(config).unwrap().get("missionGuard").is_none());
+        assert!(
+            serde_json::to_value(config)
+                .unwrap()
+                .get("missionGuard")
+                .is_none()
+        );
     }
 }
 

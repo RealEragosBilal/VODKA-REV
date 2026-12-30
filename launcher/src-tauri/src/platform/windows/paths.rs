@@ -136,7 +136,9 @@ pub(crate) fn base_dir(
 ) -> anyhow::Result<PathBuf> {
     use crate::{portable_directory, use_legacy_directory};
     let legacy = Path::new("F:/UserData/larp-launcher");
-    let portable = launcher.parent().map(Path::to_owned)
+    let portable = launcher
+        .parent()
+        .map(Path::to_owned)
         .filter(|dir| portable_directory(dir));
     let base = if let Some(dir) = portable {
         dir

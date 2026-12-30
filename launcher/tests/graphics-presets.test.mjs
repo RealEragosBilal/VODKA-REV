@@ -19,7 +19,7 @@ const nodes = [
 ]
 const script = launcherScript(nodes.map(node => node.getText().replace(/^export /, '')).join('\n'))
 const title = readFileSync(new URL('../../crates/larp-game/src/settings.rs', import.meta.url), 'utf8')
-const advanced = [...title.matchAll(/untested\("([^"]+)".*/g)]
+const advanced = [...title.matchAll(/untested\(\s*"([^"]+)"[\s\S]*?\),/g)]
 const t = (text, ...args) => text.replace(/\{(\d+)\}/g, (_, i) => args[i])
 
 function fixture(arch = 'ampere') {
@@ -135,7 +135,7 @@ test('all four graphics tiers preserve the console profile and personal choices 
         continue
       }
       if (value === 'default') continue
-      const table = line.match(/, (QUALITY|SWITCH), When::/)?.[1]
+      const table = line.match(/,\s*(QUALITY|SWITCH),\s*When::/)?.[1]
       const choices = table ? title.split('const ' + table + ':')[1].split('];')[0] : line
       assert.ok(choices.includes('c("' + value + '",'), key + '=' + value)
     }

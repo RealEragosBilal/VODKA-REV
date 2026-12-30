@@ -45,8 +45,7 @@ pub(crate) fn installed_build_id(path: &Path) -> Option<String> {
 }
 
 const RELEASE_HOST: &str = "api.github.com";
-const RELEASE_API: &str =
-    "https://api.github.com/repos/RealEragosBilal/VODKA-REV/releases";
+const RELEASE_API: &str = "https://api.github.com/repos/RealEragosBilal/VODKA-REV/releases";
 const RELEASE_PAGE: &str = "https://github.com/RealEragosBilal/VODKA-REV/releases";
 const RELEASE_ASSET_REPO: &str = "https://github.com/RealEragosBilal/VODKA-REV";
 pub const ASSET_NAME: &str = "vodka-win64.zip";
@@ -245,31 +244,47 @@ fn is_release_host(url: &Url) -> bool {
 }
 
 fn github_release_asset(url: &Url) -> Option<(&str, &str)> {
-    if url.scheme() != "https" || url.port().is_some()
-        || !url.username().is_empty() || url.password().is_some()
+    if url.scheme() != "https"
+        || url.port().is_some()
+        || !url.username().is_empty()
+        || url.password().is_some()
         || url.host_str() != Some("github.com")
-        || url.query().is_some() || url.fragment().is_some()
-    { return None; }
-    let path=url.path().strip_prefix("/RealEragosBilal/VODKA-REV/releases/download/")?;
-    let (tag,name)=path.split_once('/')?;
-    if name.contains('/') || !matches!(name,CHECKSUMS_NAME|ASSET_NAME){return None;}
+        || url.query().is_some()
+        || url.fragment().is_some()
+    {
+        return None;
+    }
+    let path = url
+        .path()
+        .strip_prefix("/RealEragosBilal/VODKA-REV/releases/download/")?;
+    let (tag, name) = path.split_once('/')?;
+    if name.contains('/') || !matches!(name, CHECKSUMS_NAME | ASSET_NAME) {
+        return None;
+    }
     history::stable(tag)?;
-    Some((tag,name))
+    Some((tag, name))
 }
 
 fn github_asset_cdn(url: &Url) -> bool {
-    url.scheme()=="https" && url.port().is_none()
-        && url.username().is_empty() && url.password().is_none()
-        && matches!(url.host_str(),Some("release-assets.githubusercontent.com"|"objects.githubusercontent.com"))
+    url.scheme() == "https"
+        && url.port().is_none()
+        && url.username().is_empty()
+        && url.password().is_none()
+        && matches!(
+            url.host_str(),
+            Some("release-assets.githubusercontent.com" | "objects.githubusercontent.com")
+        )
         && url.path().starts_with("/github-production-release-asset/")
 }
 
 fn allowed_response_url(url: &Url) -> bool {
-    is_release_host(url)||github_release_asset(url).is_some()||github_asset_cdn(url)
+    is_release_host(url) || github_release_asset(url).is_some() || github_asset_cdn(url)
 }
 
 fn allowed_redirect(previous: &[Url], next: &Url) -> bool {
-    let ([original],true)=(previous,github_asset_cdn(next)) else {return false;};
+    let ([original], true) = (previous, github_asset_cdn(next)) else {
+        return false;
+    };
     github_release_asset(original).is_some()
 }
 fn http_client(timeout: Duration) -> Result<Client> {
@@ -910,20 +925,32 @@ mod tests {
     #[test]
     fn only_vodka_rev_github_can_supply_release_metadata_and_assets() {
         assert!(allowed_update_url(RELEASE_API));
-        let asset=format!("{RELEASE_ASSET_REPO}/releases/download/v0.7.7/{ASSET_NAME}");
+        let asset = format!("{RELEASE_ASSET_REPO}/releases/download/v0.7.7/{ASSET_NAME}");
         assert!(allowed_update_url(&asset));
         for origin in [
-            "https://git.vodka.build","https://download.vodka.build",
-            "https://git.gtahub.st","https://lucia.st","https://github.com",
-            "https://api.github.com.evil.example","https://objects.githubusercontent.com",
+            "https://git.vodka.build",
+            "https://download.vodka.build",
+            "https://git.gtahub.st",
+            "https://lucia.st",
+            "https://github.com",
+            "https://api.github.com.evil.example",
+            "https://objects.githubusercontent.com",
             "https://release-assets.githubusercontent.com",
             "https://github.com/skuza-oss/vodka/releases/download/v0.7.7/vodka-win64.zip",
             "https://github.com/RealEragosBilal/OTHER/releases/download/v0.7.7/vodka-win64.zip",
         ] {
-            assert!(!allowed_update_url(origin),"{origin}");
-            assert!(!allowed_redirect(&[url(RELEASE_API)],&url(origin)),"{origin}");
+            assert!(!allowed_update_url(origin), "{origin}");
+            assert!(
+                !allowed_redirect(&[url(RELEASE_API)], &url(origin)),
+                "{origin}"
+            );
         }
-        assert!(!allowed_redirect(&[url(RELEASE_API)],&url("https://release-assets.githubusercontent.com/github-production-release-asset/123/abc")));
+        assert!(!allowed_redirect(
+            &[url(RELEASE_API)],
+            &url(
+                "https://release-assets.githubusercontent.com/github-production-release-asset/123/abc"
+            )
+        ));
     }
     #[test]
     fn retry_only_broken_download_connections_once() {
@@ -1787,19 +1814,25 @@ mod tests {
 
     #[test]
     fn github_redirects_only_release_assets_to_github_asset_cdn() {
-        for name in [CHECKSUMS_NAME,ASSET_NAME] {
-            let original=url(&format!("{RELEASE_ASSET_REPO}/releases/download/v0.7.7/{name}"));
-            let cdn=url("https://release-assets.githubusercontent.com/github-production-release-asset/123/abc");
+        for name in [CHECKSUMS_NAME, ASSET_NAME] {
+            let original = url(&format!(
+                "{RELEASE_ASSET_REPO}/releases/download/v0.7.7/{name}"
+            ));
+            let cdn = url(
+                "https://release-assets.githubusercontent.com/github-production-release-asset/123/abc",
+            );
             assert!(allowed_update_url(original.as_str()));
             assert!(!allowed_update_url(cdn.as_str()));
-            assert!(allowed_redirect(&[original],&cdn));
+            assert!(allowed_redirect(&[original], &cdn));
             assert!(allowed_response_url(&cdn));
         }
     }
 
     #[test]
     fn github_redirect_rejects_unexpected_hosts_and_paths() {
-        let previous=[url("https://github.com/RealEragosBilal/VODKA-REV/releases/download/v0.7.7/SHA256SUMS.txt")];
+        let previous = [url(
+            "https://github.com/RealEragosBilal/VODKA-REV/releases/download/v0.7.7/SHA256SUMS.txt",
+        )];
         for target in [
             "http://release-assets.githubusercontent.com/github-production-release-asset/123/abc",
             "https://release-assets.githubusercontent.com.evil.example/github-production-release-asset/123/abc",
@@ -1810,26 +1843,33 @@ mod tests {
             "https://lucia.st/git/AlphaJack/vodka_backup/v0.7.7/16108/SHA256SUMS.txt",
             "https://git.gtahub.st/AlphaJack/vodka_backup/releases/download/v0.7.7/SHA256SUMS.txt",
         ] {
-            let next=url(target);
-            assert!(!allowed_redirect(&previous,&next),"{target}");
-            assert!(!allowed_response_url(&next),"{target}");
+            let next = url(target);
+            assert!(!allowed_redirect(&previous, &next), "{target}");
+            assert!(!allowed_response_url(&next), "{target}");
         }
         for target in [
             "https://release-assets.githubusercontent.com/github-production-release-asset/123/abc",
             "https://objects.githubusercontent.com/github-production-release-asset/123/abc",
-        ] { assert!(allowed_redirect(&previous,&url(target)),"{target}"); }
+        ] {
+            assert!(allowed_redirect(&previous, &url(target)), "{target}");
+        }
     }
 
     #[test]
     fn github_asset_cdn_cannot_supply_metadata_or_bypass_asset_origin() {
-        let cdn=url("https://release-assets.githubusercontent.com/github-production-release-asset/123/abc");
+        let cdn = url(
+            "https://release-assets.githubusercontent.com/github-production-release-asset/123/abc",
+        );
         for original in [
             RELEASE_API,
             "https://github.com/skuza-oss/vodka/releases/download/v0.7.7/SHA256SUMS.txt",
             "https://github.com/RealEragosBilal/OTHER/releases/download/v0.7.7/SHA256SUMS.txt",
-        ] { assert!(!allowed_redirect(&[url(original)],&cdn)); }
-        let unrelated=url("https://github.com/RealEragosBilal/VODKA-REV/releases/download/v0.7.7/other.zip");
-        assert!(!allowed_redirect(&[unrelated],&cdn));
+        ] {
+            assert!(!allowed_redirect(&[url(original)], &cdn));
+        }
+        let unrelated =
+            url("https://github.com/RealEragosBilal/VODKA-REV/releases/download/v0.7.7/other.zip");
+        assert!(!allowed_redirect(&[unrelated], &cdn));
     }
     /// Network: `cargo test -- --ignored mirror_release_is_usable`.
     #[test]

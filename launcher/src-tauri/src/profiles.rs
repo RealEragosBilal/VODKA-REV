@@ -119,7 +119,11 @@ fn launch_hint(key: &str, default: &Value) -> String {
         "dsLightbar" => choices(LIGHTBAR_MODES),
         "subrenderWorkers" => "0, 5, 6, 7, 8".into(),
         "streamBudget" | "cardBudget" => {
-            format!("{}–{}, null", config::MIN_MEMORY_BUDGET_MB, config::MAX_BUDGET_MB)
+            format!(
+                "{}–{}, null",
+                config::MIN_MEMORY_BUDGET_MB,
+                config::MAX_BUDGET_MB
+            )
         }
         "keptMipsMb" => {
             format!("1–{}, null", config::MAX_BUDGET_MB)
@@ -160,7 +164,10 @@ fn portable_launch(json: &str) -> Result<LaunchOptions> {
     }
     // Migrate old SR hints before both validation and per-field error reporting.
     if let Some(raw) = fields.get("dlssPreset")
-        && matches!(serde_json::from_str::<String>(raw).as_deref(), Ok("A" | "B" | "C" | "D" | "E"))
+        && matches!(
+            serde_json::from_str::<String>(raw).as_deref(),
+            Ok("A" | "B" | "C" | "D" | "E")
+        )
     {
         fields.remove("dlssPreset");
     }
@@ -441,7 +448,10 @@ pub(crate) fn edit(base: &Path, mut config: Config, action: Action) -> Result<(C
     };
     if let Some(mut selected) = selected {
         if selected.launch.legacy_perf_overlay.take() == Some(true) {
-            selected.settings.entry("perf_overlay".into()).or_insert_with(|| "full".into());
+            selected
+                .settings
+                .entry("perf_overlay".into())
+                .or_insert_with(|| "full".into());
         }
         // Even a stale local snapshot cannot change or clear machine-local
         // paths, DLC ownership, language, mod, window or crash-diag choices.
@@ -499,7 +509,12 @@ pub(crate) fn export(config: Config, path: &Path) -> Result<()> {
     })?;
     // Older launchers reject unknown keys even when set to local defaults.
     if let Some(launch) = file["launch"].as_object_mut() {
-        for key in ["steadierSound", "gpuCrashAuto", "gameDisplay", "gameDisplayName"] {
+        for key in [
+            "steadierSound",
+            "gpuCrashAuto",
+            "gameDisplay",
+            "gameDisplayName",
+        ] {
             launch.remove(key);
         }
         if launch.get("rrPreset").and_then(Value::as_str) == Some("auto") {
@@ -568,7 +583,11 @@ mod tests {
         let mut config = Config::default();
         config.paths.data_dir = base.join("data");
         let path = base.join("Legacy.json");
-        fs::write(&path, r#"{"launch":{"perfOverlay":true},"settings":{"panel_key":"f8"}}"#).unwrap();
+        fs::write(
+            &path,
+            r#"{"launch":{"perfOverlay":true},"settings":{"panel_key":"f8"}}"#,
+        )
+        .unwrap();
         let (config, values) = edit(base, config, Action::Import(path.clone())).unwrap();
         assert_eq!(values["perf_overlay"], "full");
         assert_eq!(config.launch.legacy_perf_overlay, None);
@@ -595,9 +614,14 @@ mod tests {
             let mut config = Config::default();
             config.paths.data_dir = base.join("data");
             let path = base.join("Legacy.json");
-            fs::write(&path, serde_json::json!({
-                "launch": {}, "settings": {"panel_key": key}
-            }).to_string()).unwrap();
+            fs::write(
+                &path,
+                serde_json::json!({
+                    "launch": {}, "settings": {"panel_key": key}
+                })
+                .to_string(),
+            )
+            .unwrap();
             let (config, values) = edit(base, config, Action::Import(path)).unwrap();
             assert_eq!(values["panel_key"], key);
             let (config, _) = edit(base, config, Action::Select("Default".into())).unwrap();
@@ -659,9 +683,17 @@ mod tests {
         let applied = fs::read(settings::path(&dir)).unwrap();
 
         let invalid = base.join("Invalid.json");
-        fs::write(&invalid, r#"{"name":"Invalid","launch":{},"settings":{"frame_rate":"invalid"}}"#).unwrap();
+        fs::write(
+            &invalid,
+            r#"{"name":"Invalid","launch":{},"settings":{"frame_rate":"invalid"}}"#,
+        )
+        .unwrap();
         let missing = base.join("missing.json");
-        for action in [Action::Import(invalid), Action::Import(missing), Action::Select("Nobody".into())] {
+        for action in [
+            Action::Import(invalid),
+            Action::Import(missing),
+            Action::Select("Nobody".into()),
+        ] {
             assert!(edit(base, config.clone(), action).is_err());
             assert_eq!(Config::load(base).unwrap().active_profile, "Mine");
             assert_eq!(fs::read(settings::path(&dir)).unwrap(), applied);
@@ -828,12 +860,16 @@ mod tests {
             settings::atomic_write(&bindings, b"MoveUp = W\nGasRiseMs = 0\n").unwrap();
             export(config.clone(), &path).unwrap();
             let off = fs::read(&path).unwrap();
-            settings::atomic_write(&bindings, b"MoveUp = W\nGasRiseMs = 700\nGasFallMs = 120\n").unwrap();
+            settings::atomic_write(&bindings, b"MoveUp = W\nGasRiseMs = 700\nGasFallMs = 120\n")
+                .unwrap();
             export(config.clone(), &path).unwrap();
             assert_eq!(fs::read(&path).unwrap(), off);
             let json = String::from_utf8(off).unwrap().to_ascii_lowercase();
             for key in ["gasrise", "gasfall", "gas_rise", "gas_fall", "bindings"] {
-                assert!(!json.contains(key), "local binding leaked into profile: {key}");
+                assert!(
+                    !json.contains(key),
+                    "local binding leaked into profile: {key}"
+                );
             }
         }
     }
@@ -846,12 +882,23 @@ mod tests {
         let file: serde_json::Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
         assert_eq!(file["name"], "Default");
         let mut launch = serde_json::to_value(crate::config::LaunchOptions::default()).unwrap();
-        for key in ["steadierSound", "gpuCrashAuto", "gameDisplay", "gameDisplayName"] {
+        for key in [
+            "steadierSound",
+            "gpuCrashAuto",
+            "gameDisplay",
+            "gameDisplayName",
+        ] {
             assert!(launch.as_object_mut().unwrap().remove(key).is_some());
         }
-        assert_eq!(launch.as_object_mut().unwrap().remove("rrPreset").unwrap(), "auto");
+        assert_eq!(
+            launch.as_object_mut().unwrap().remove("rrPreset").unwrap(),
+            "auto"
+        );
         for key in ["rrPreset", "fgPreset"] {
-            assert!(file["launch"].get(key).is_none(), "older launchers reject {key}");
+            assert!(
+                file["launch"].get(key).is_none(),
+                "older launchers reject {key}"
+            );
         }
         assert_eq!(file["launch"], launch);
         assert_eq!(file["settings"], serde_json::json!({}));
@@ -944,7 +991,8 @@ mod tests {
         config.launch.game_display = display.into();
         config.launch.game_display_name = "Private monitor".into();
         let on_display = |config: &Config| {
-            config.launch.game_display == display && config.launch.game_display_name == "Private monitor"
+            config.launch.game_display == display
+                && config.launch.game_display_name == "Private monitor"
         };
         let (mut config, _) = edit(base, config, Action::Create("Mine".into())).unwrap();
         config.launch.mip_bias = Some(-0.5);
@@ -986,7 +1034,11 @@ mod tests {
         assert_eq!(config.launch.game_language, "fr-FR");
         assert!(config.launch.steadier_sound);
         assert!(!config.launch.auto_runtimes && !config.launch.gpu_crash_auto);
-        assert!(config.launch.disable_native_mods && !config.launch.auto_minimize && config.launch.gpu_crash_diagnostics);
+        assert!(
+            config.launch.disable_native_mods
+                && !config.launch.auto_minimize
+                && config.launch.gpu_crash_diagnostics
+        );
         assert!(
             config.profiles["Mine"]
                 .launch
@@ -1010,7 +1062,11 @@ mod tests {
         assert_eq!(config.launch.game_language, "fr-FR");
         assert!(config.launch.steadier_sound);
         assert!(!config.launch.auto_runtimes && !config.launch.gpu_crash_auto);
-        assert!(config.launch.disable_native_mods && !config.launch.auto_minimize && config.launch.gpu_crash_diagnostics);
+        assert!(
+            config.launch.disable_native_mods
+                && !config.launch.auto_minimize
+                && config.launch.gpu_crash_diagnostics
+        );
         assert_eq!(Config::load(base).unwrap().active_profile, "Default");
         let (config, _) = edit(base, config, Action::Select("Mine (2)".into())).unwrap();
         let (config, _) = edit(base, config, Action::Select("Default".into())).unwrap();
@@ -1118,7 +1174,10 @@ mod tests {
                 "profiles":{"Old":{"launch":{"cardBudget":511,"streamBudget":16,"keptMipsMb":1},"settings":{}}}}"#,
         ).unwrap();
         let loaded = Config::load(base).unwrap();
-        assert_eq!(Config::read_saved(base).unwrap().unwrap(), stored(loaded.clone()));
+        assert_eq!(
+            Config::read_saved(base).unwrap().unwrap(),
+            stored(loaded.clone())
+        );
         let (old, _) = edit(base, loaded, Action::Select("Old".into())).unwrap();
         assert_eq!(old.launch.card_budget, None);
         assert_eq!(old.launch.stream_budget, None);
@@ -1136,11 +1195,17 @@ mod tests {
         fs::write(
             &path,
             r#"{"launch":{"cardBudget":512,"streamBudget":512,"keptMipsMb":1},"settings":{}}"#,
-        ).unwrap();
+        )
+        .unwrap();
         let mut config = Config::default();
         config.active_profile = "Mine".into();
         config.launch.card_budget = Some(8);
-        config.profiles.entry("Old".into()).or_default().launch.stream_budget = Some(511);
+        config
+            .profiles
+            .entry("Old".into())
+            .or_default()
+            .launch
+            .stream_budget = Some(511);
         let (config, _) = edit(base, config, Action::Import(path)).unwrap();
         assert_eq!(config.launch.card_budget, Some(512));
         assert_eq!(config.launch.stream_budget, Some(512));
@@ -1270,7 +1335,12 @@ mod tests {
         let file: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
         assert_eq!(file["launch"]["rrPreset"], "E");
         assert!(file["launch"].get("fgPreset").is_none());
-        assert_eq!(portable_launch(&file["launch"].to_string()).unwrap().rr_preset, "E");
+        assert_eq!(
+            portable_launch(&file["launch"].to_string())
+                .unwrap()
+                .rr_preset,
+            "E"
+        );
     }
 
     #[test]
@@ -1413,10 +1483,17 @@ mod tests {
         let mut text = "[controller]\n; mine\n".to_owned();
         for def in settings::SETTINGS.iter().filter(|def| !def.in_profiles()) {
             let default = def.target.layer_default();
-            let choice = def.choices.iter().find(|c| Some(c.text) != default).unwrap();
+            let choice = def
+                .choices
+                .iter()
+                .find(|c| Some(c.text) != default)
+                .unwrap();
             text.push_str(&format!("{} = {}\n", def.key, choice.text));
         }
-        assert!(text.contains("controller_remap_fly_cross = ") && text.contains("controller_speaker = off"));
+        assert!(
+            text.contains("controller_remap_fly_cross = ")
+                && text.contains("controller_speaker = off")
+        );
         text
     }
 
@@ -1428,7 +1505,11 @@ mod tests {
         config.paths.data_dir = base.join("data");
         let ini = settings::path(&config.paths.data_dir);
         let controller = controller_section();
-        settings::atomic_write(&ini, format!("[picture]\nframe_rate = 60\n\n{controller}").as_bytes()).unwrap();
+        settings::atomic_write(
+            &ini,
+            format!("[picture]\nframe_rate = 60\n\n{controller}").as_bytes(),
+        )
+        .unwrap();
         let kept = || {
             let text = fs::read_to_string(&ini).unwrap();
             let start = text.find("[controller]").unwrap();
@@ -1443,7 +1524,12 @@ mod tests {
 
         // Switching, importing and deleting leave the section as it is.
         let (config, _) = edit(base, config, Action::Create("Second".into())).unwrap();
-        assert!(config.profiles.values().all(|p| p.settings.keys().all(|key| settings::in_profiles(key))));
+        assert!(
+            config
+                .profiles
+                .values()
+                .all(|p| p.settings.keys().all(|key| settings::in_profiles(key)))
+        );
         for name in ["Default", "Second", "Default", "Second"] {
             let config = Config::load(base).unwrap();
             if config.active_profile == name {
@@ -1453,7 +1539,12 @@ mod tests {
             assert_eq!(kept(), controller.trim_end(), "{name}");
         }
         let config = Config::load(base).unwrap();
-        assert!(config.profiles.values().all(|p| p.settings.keys().all(|key| settings::in_profiles(key))));
+        assert!(
+            config
+                .profiles
+                .values()
+                .all(|p| p.settings.keys().all(|key| settings::in_profiles(key)))
+        );
 
         // A file with some, as a test build may have written, is imported
         // without them, nonsense included.
@@ -1464,12 +1555,21 @@ mod tests {
         )
         .unwrap();
         let read = read_profile(&file).unwrap();
-        assert_eq!(read.settings, Values::from([("frame_rate".into(), "30".into())]));
+        assert_eq!(
+            read.settings,
+            Values::from([("frame_rate".into(), "30".into())])
+        );
         let mut unknown = config.clone();
         unknown.profiles.values_mut().for_each(|p| {
-            p.settings.insert("controller_speaker".into(), "both".into());
+            p.settings
+                .insert("controller_speaker".into(), "both".into());
         });
-        assert!(unknown.profiles.values_mut().all(|p| p.store_defaults() && !p.store_defaults()));
+        assert!(
+            unknown
+                .profiles
+                .values_mut()
+                .all(|p| p.store_defaults() && !p.store_defaults())
+        );
         edit(base, Config::load(base).unwrap(), Action::Delete).unwrap();
         assert_eq!(kept(), controller.trim_end());
     }
@@ -1488,16 +1588,28 @@ mod tests {
         let file = base.join("launcher-config.json");
         let before = fs::read(&file).unwrap();
 
-        settings::save(&data, &Values::from([("controller_speaker".into(), "both".into())])).unwrap();
+        settings::save(
+            &data,
+            &Values::from([("controller_speaker".into(), "both".into())]),
+        )
+        .unwrap();
         assert_eq!(Config::load(base).unwrap().active_profile, "Default");
         let controller = controller_section();
         settings::atomic_write(&ini, controller.as_bytes()).unwrap();
         assert_eq!(Config::load(base).unwrap().active_profile, "Default");
-        assert_eq!(fs::read(&file).unwrap(), before, "the config is not written again");
+        assert_eq!(
+            fs::read(&file).unwrap(),
+            before,
+            "the config is not written again"
+        );
 
         // With a setting that profiles carry it is a profile, and Default
         // chosen again after that stays, with the controller's as they were.
-        settings::atomic_write(&ini, format!("[picture]\nframe_rate = 60\n\n{controller}").as_bytes()).unwrap();
+        settings::atomic_write(
+            &ini,
+            format!("[picture]\nframe_rate = 60\n\n{controller}").as_bytes(),
+        )
+        .unwrap();
         let config = Config::load(base).unwrap();
         assert_eq!(config.active_profile, "Profile 1");
         edit(base, config, Action::Select("Default".into())).unwrap();
@@ -1505,7 +1617,10 @@ mod tests {
             assert_eq!(Config::load(base).unwrap().active_profile, "Default");
         }
         let text = fs::read_to_string(&ini).unwrap();
-        assert!(text.contains(controller.trim_end()) && !text.contains("frame_rate = 60"), "{text}");
+        assert!(
+            text.contains(controller.trim_end()) && !text.contains("frame_rate = 60"),
+            "{text}"
+        );
     }
 
     /// 0.9.1 refuses a profile with a key that is not on this list. A setting
@@ -1519,7 +1634,12 @@ mod tests {
             .map(|def| def.key)
             .collect();
         keys.sort_unstable();
-        assert_eq!(keys, include_str!("profile_keys_0.9.1.txt").lines().collect::<Vec<_>>());
+        assert_eq!(
+            keys,
+            include_str!("profile_keys_0.9.1.txt")
+                .lines()
+                .collect::<Vec<_>>()
+        );
     }
 
     #[test]
@@ -1543,7 +1663,11 @@ mod tests {
         // Switching away stores the inactive profile without raw_reflections = off.
         let (config, _) = edit(base, config, Action::Create("OffProfile".into())).unwrap();
         let (config, _) = edit(base, config, Action::Select("Default".into())).unwrap();
-        assert!(!config.profiles["OffProfile"].settings.contains_key("raw_reflections"));
+        assert!(
+            !config.profiles["OffProfile"]
+                .settings
+                .contains_key("raw_reflections")
+        );
 
         // Leaving Default when only raw_reflections = off is present does not fork Profile 1.
         settings::atomic_write(&ini, b"[picture]\nraw_reflections = off\n").unwrap();
@@ -1559,7 +1683,10 @@ mod tests {
             serde_json::from_slice(&fs::read(&on_path).unwrap()).unwrap();
         assert_eq!(on_json["settings"]["raw_reflections"], "on");
         let (config, values) = edit(base, config, Action::Select("OffProfile".into())).unwrap();
-        assert_eq!(config.profiles["OnProfile"].settings["raw_reflections"], "on");
+        assert_eq!(
+            config.profiles["OnProfile"].settings["raw_reflections"],
+            "on"
+        );
         assert!(!values.contains_key("raw_reflections"));
 
         // Existing saved inactive profiles with raw_reflections = off are cleaned on Config::load.
@@ -1571,7 +1698,11 @@ mod tests {
         )
         .unwrap();
         let loaded = Config::load(&saved_dir).unwrap();
-        assert!(!loaded.profiles["Clean"].settings.contains_key("raw_reflections"));
+        assert!(
+            !loaded.profiles["Clean"]
+                .settings
+                .contains_key("raw_reflections")
+        );
         assert_eq!(loaded.profiles["Clean"].settings["frame_rate"], "60");
         assert_eq!(loaded.profiles["Keep"].settings["raw_reflections"], "on");
     }

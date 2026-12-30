@@ -1195,7 +1195,7 @@ export default {
   "Interact / D-Pad Right": "Interagieren / Steuerkreuz rechts",
   "Interface size": "Oberflächengröße",
   "Invalid path": "Ungültiger Pfad",
-  "Open VODKA-REV on GitHub": "VODKA-REV auf GitHub öffnen",
+  "Open VODKA-REV on GitHub": "VODKA-REV auf GitHub öffnen (github.com/RealEragosBilal/VODKA-REV)",
   "VODKA-REV on GitHub": "VODKA-REV auf GitHub",
   "VODKA-REV source code and releases": "VODKA-REV-Quellcode und Releases",
   "Source code and releases": "Quellcode und Releases",

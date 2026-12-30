@@ -130,14 +130,20 @@ fn default_play_command() {
 fn steadier_sound_preserves_environment_overrides() {
     isolated(
         |child, _| {
-            child.env("larp_audio_buffer_ms", "200").env("LARP_AUDIO_MMCSS", "0");
+            child
+                .env("larp_audio_buffer_ms", "200")
+                .env("LARP_AUDIO_MMCSS", "0");
         },
         |root| {
             let mut config = fixture(root);
             config.launch.steadier_sound = true;
             let child = action(&config, root, Kind::Play, false);
             for key in ["LARP_AUDIO_BUFFER_MS", "LARP_AUDIO_MMCSS"] {
-                assert!(!child.get_envs().any(|(name, _)| name.eq_ignore_ascii_case(key)));
+                assert!(
+                    !child
+                        .get_envs()
+                        .any(|(name, _)| name.eq_ignore_ascii_case(key))
+                );
             }
         },
     );
@@ -412,7 +418,14 @@ fn only_an_unsupported_failed_preparation_can_fall_back_and_never_balanced() {
     let runner = Runner::default();
     let decide = |kind, mode, code, line: &str| {
         let mut diagnostics = Diagnostics::default();
-        diagnostics.observe(kind, &Line { source: "stderr", text: String::from(line) }, line);
+        diagnostics.observe(
+            kind,
+            &Line {
+                source: "stderr",
+                text: String::from(line),
+            },
+            line,
+        );
         let report = RunReport {
             exit: ExitStatus::from_raw(code),
             pid: 0,
@@ -425,14 +438,32 @@ fn only_an_unsupported_failed_preparation_can_fall_back_and_never_balanced() {
     };
     let console = "error: unexpected argument '--console' found";
     for mode in ["fast", "balanced", "full"] {
-        let message = decide(Kind::Shaders, mode, 2, console).unwrap_err().to_string();
+        let message = decide(Kind::Shaders, mode, 2, console)
+            .unwrap_err()
+            .to_string();
         assert!(message.contains("older release") && message.contains("bundled vodka.exe"));
         assert!(message.contains("Settings → Launcher → Folders → VODKA core"));
-        assert!(decide(Kind::Shaders, mode, 2, &format!("prepare-shaders: {console}")).is_err());
+        assert!(
+            decide(
+                Kind::Shaders,
+                mode,
+                2,
+                &format!("prepare-shaders: {console}")
+            )
+            .is_err()
+        );
     }
     assert!(!decide(Kind::Play, "fast", 2, console).unwrap());
     assert!(!decide(Kind::Shaders, "fast", 0, console).unwrap());
-    assert!(!decide(Kind::Shaders, "fast", 2, "unexpected argument '--console-mode'").unwrap());
+    assert!(
+        !decide(
+            Kind::Shaders,
+            "fast",
+            2,
+            "unexpected argument '--console-mode'"
+        )
+        .unwrap()
+    );
     let unknown = "error: unrecognized subcommand 'prepare-shaders'";
     for mode in ["fast", "full"] {
         assert!(decide(Kind::Shaders, mode, 1, unknown).unwrap());

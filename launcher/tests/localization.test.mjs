@@ -260,7 +260,7 @@ test('Vietnamese covers the native descriptions used when the launcher has no sh
   const vi = (await import('../src/locales/vi.ts')).default
   const settings = read('../../crates/larp-game/src/settings.rs')
   const descriptions = new Set()
-  for (const [, literal] of settings.matchAll(/(?:about: |untested\("[^"]+", "[^"]+", )("(?:[^"\\]|\\.)*")/g)) {
+  for (const [, literal] of settings.matchAll(/(?:about:\s*|untested\(\s*"[^"]+"\s*,\s*"[^"]+"\s*,\s*)("(?:[^"\\]|\\.)*")/g)) {
     descriptions.add(JSON.parse(literal))
   }
   assert.ok(descriptions.size > 100)
@@ -880,7 +880,7 @@ function requiredMessages() {
     }
     scan(root)
   }
-  for (const match of settings.matchAll(/(?:label: |untested\("[^"]+", )"([^"]+)"/g)) required.add(match[1])
+  for (const match of settings.matchAll(/(?:label:\s*|untested\(\s*"[^"]+"\s*,\s*)"([^"]+)"/g)) required.add(match[1])
   for (const match of read('../src-tauri/src/runtimes.rs').matchAll(/detail: "([^"]+)"/g)) required.add(match[1])
   // Native diagnostics and status messages that reach the UI without a frontend literal.
   const rules = read('../src-tauri/src/process/crash.rs').split('#[cfg(test)]')[0]
@@ -1371,10 +1371,10 @@ test('catalogs cover launcher controls, messages and runtime descriptions', asyn
     const catalog = (await import('../src/locales/' + code + '.ts')).default
     assert.deepEqual(required.filter(key => !Object.hasOwn(catalog, key) || !catalog[key].trim()), [], code)
     assert.equal(catalog.VODKA, 'VODKA', code)
-    const websiteTitle = 'Open the official VODKA website (vodka.build)'
+    const websiteTitle = 'Open VODKA-REV on GitHub'
     assert.notEqual(catalog['Official website'], 'Official website', code)
     assert.notEqual(catalog[websiteTitle], websiteTitle, code)
-    assert.match(catalog[websiteTitle], /\bvodka\.build\b/, code)
+    assert.match(catalog[websiteTitle], /github\.com\/RealEragosBilal\/VODKA-REV/, code)
     for (const { tagline } of PALETTE_PRESETS) {
       assert.notEqual(catalog[tagline], tagline, code + ' untranslated ' + tagline)
     }

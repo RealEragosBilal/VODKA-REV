@@ -118,7 +118,9 @@ pub(crate) fn pairing_warning(selected: &std::path::Path) -> Option<String> {
     };
     Some(format!(
         "Core build mismatch: launcher {}, selected {} ({}). Continuing with the selected core. {action}",
-        mismatch.launcher_build, mismatch.selected_build, selected.display()
+        mismatch.launcher_build,
+        mismatch.selected_build,
+        selected.display()
     ))
 }
 

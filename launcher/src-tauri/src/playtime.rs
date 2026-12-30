@@ -26,7 +26,11 @@ struct Record {
 
 impl Record {
     fn empty() -> Self {
-        Self { version: VERSION, total_seconds: 0, last_session_seconds: 0 }
+        Self {
+            version: VERSION,
+            total_seconds: 0,
+            last_session_seconds: 0,
+        }
     }
 
     fn save(&self, path: &Path) -> Result<()> {
@@ -68,7 +72,10 @@ fn load(path: &Path, recover: bool) -> Result<Option<Record>> {
 
 #[tauri::command]
 pub(crate) fn playtime_seconds(state: State<'_, Launcher>) -> Option<u64> {
-    load(&state.base.join(FILE), false).ok().flatten().map(|r| r.total_seconds)
+    load(&state.base.join(FILE), false)
+        .ok()
+        .flatten()
+        .map(|r| r.total_seconds)
 }
 
 fn reset(path: &Path) -> Result<()> {
@@ -117,7 +124,9 @@ impl Session {
     /// Returns true only after a successful checkpoint. A failed write is
     /// retried with the full elapsed time next minute or on the final poll.
     pub(crate) fn observe(&mut self, now: Instant, poll: &Result<Option<ExitStatus>>) -> bool {
-        let Some(previous) = self.last else { return false };
+        let Some(previous) = self.last else {
+            return false;
+        };
         let finished = !matches!(poll, Ok(None));
         self.last = (!finished).then_some(now);
         let step = now.saturating_duration_since(previous);
@@ -175,10 +184,10 @@ mod tests {
 
     #[test]
     fn wrapped_setup_and_sleep_are_excluded_even_when_the_game_crashes() {
-        #[cfg(windows)]
-        use std::os::windows::process::ExitStatusExt;
         #[cfg(target_os = "linux")]
         use std::os::unix::process::ExitStatusExt;
+        #[cfg(windows)]
+        use std::os::windows::process::ExitStatusExt;
 
         let temp = tempfile::tempdir().unwrap();
         let start = Instant::now();
@@ -196,7 +205,10 @@ mod tests {
     fn stop_and_wait_errors_flush_before_log_drain() {
         let temp = tempfile::tempdir().unwrap();
         let start = Instant::now();
-        for terminal in [Ok(Some(ExitStatus::default())), Err(anyhow::anyhow!("wait failed"))] {
+        for terminal in [
+            Ok(Some(ExitStatus::default())),
+            Err(anyhow::anyhow!("wait failed")),
+        ] {
             let mut session = Session::start(temp.path(), Kind::Play, false, start).unwrap();
             assert!(session.observe(start + Duration::from_secs(7), &terminal));
             assert!(!session.observe(start + Duration::from_secs(12), &Ok(None)));
@@ -216,7 +228,10 @@ mod tests {
         assert_eq!(fs::read(&path).unwrap(), b"{");
         let session = Session::start(temp.path(), Kind::Play, false, Instant::now()).unwrap();
         assert_eq!(session.initial, 0);
-        assert_eq!(fs::read(temp.path().join("playtime.json.bad")).unwrap(), b"{");
+        assert_eq!(
+            fs::read(temp.path().join("playtime.json.bad")).unwrap(),
+            b"{"
+        );
     }
 
     #[test]
@@ -239,7 +254,10 @@ mod tests {
         for base in [&portable, &installed] {
             let start = Instant::now();
             let mut session = Session::start(base, Kind::Play, false, start).unwrap();
-            session.observe(start + Duration::from_secs(12), &Ok(Some(ExitStatus::default())));
+            session.observe(
+                start + Duration::from_secs(12),
+                &Ok(Some(ExitStatus::default())),
+            );
         }
         reset(&portable.join(FILE)).unwrap();
         assert_eq!(record(&portable).total_seconds, 0);

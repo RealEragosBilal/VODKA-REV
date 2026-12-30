@@ -263,7 +263,8 @@ pub(crate) fn install_compiler(consent: bool) -> Result<String> {
     );
     let env = Environment::capture();
     let install = Install::resolve(&env, Path::new(""))?;
-    let _installation = crate::instance::lock_install(install.core.parent().context("Missing installation")?)?;
+    let _installation =
+        crate::instance::lock_install(install.core.parent().context("Missing installation")?)?;
     checked(install.script(&env, "setup.sh").arg("--install-compiler"))
 }
 
@@ -356,7 +357,13 @@ mod tests {
         assert_eq!(ctx.inherited("LARP_XESS_FG"), Some(OsStr::new("2")));
         for kind in [Kind::Play, Kind::Shaders] {
             let child = ctx.command(kind);
-            for key in ["LARP_MFG_UNLOCKER", "LARP_DLSS_INT8_FG", "LARP_DLSS_INT8", "LARP_DLSS_PRESET", "LARP_RR_PRESET"] {
+            for key in [
+                "LARP_MFG_UNLOCKER",
+                "LARP_DLSS_INT8_FG",
+                "LARP_DLSS_INT8",
+                "LARP_DLSS_PRESET",
+                "LARP_RR_PRESET",
+            ] {
                 assert!(ctx.inherited(key).is_none(), "{key}");
                 assert!(
                     !child.get_envs().any(|(k, v)| k == key && v.is_some()),

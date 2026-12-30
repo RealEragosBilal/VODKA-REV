@@ -214,7 +214,9 @@ struct LaunchAdapter<'a> {
 // Explicit child settings take precedence on either platform.
 fn audio_defaults(child: &mut Command, inherited: impl Fn(&str) -> bool) {
     for (key, value) in [("LARP_AUDIO_BUFFER_MS", "150"), ("LARP_AUDIO_MMCSS", "1")] {
-        let configured = child.get_envs().any(|(name, _)| name.eq_ignore_ascii_case(key));
+        let configured = child
+            .get_envs()
+            .any(|(name, _)| name.eq_ignore_ascii_case(key));
         if !configured && !inherited(key) {
             child.env(key, value);
         }
@@ -228,8 +230,14 @@ fn audio_defaults_fill_only_unset_fields() {
     child.env("LARP_AUDIO_BUFFER_MS", "200");
     audio_defaults(&mut child, |_| false);
     let fields: std::collections::BTreeMap<_, _> = child.get_envs().collect();
-    assert_eq!(fields[OsStr::new("LARP_AUDIO_BUFFER_MS")], Some(OsStr::new("200")));
-    assert_eq!(fields[OsStr::new("LARP_AUDIO_MMCSS")], Some(OsStr::new("1")));
+    assert_eq!(
+        fields[OsStr::new("LARP_AUDIO_BUFFER_MS")],
+        Some(OsStr::new("200"))
+    );
+    assert_eq!(
+        fields[OsStr::new("LARP_AUDIO_MMCSS")],
+        Some(OsStr::new("1"))
+    );
 
     let mut child = Command::new("fixture");
     audio_defaults(&mut child, |key| key == "LARP_AUDIO_MMCSS");
@@ -517,9 +525,15 @@ fn build_for_adapter(
     if launch.subrender_workers == 0 {
         child.env_remove("LARP_SUBRENDER_WORKERS");
     } else {
-        child.env("LARP_SUBRENDER_WORKERS", launch.subrender_workers.to_string());
+        child.env(
+            "LARP_SUBRENDER_WORKERS",
+            launch.subrender_workers.to_string(),
+        );
     }
-    child.env("LARP_LAZY_PIPELINES", if launch.lazy_pipelines { "1" } else { "0" });
+    child.env(
+        "LARP_LAZY_PIPELINES",
+        if launch.lazy_pipelines { "1" } else { "0" },
+    );
     if launch.hide_pipeline_banner {
         child.env("LARP_HIDE_PIPELINE_BANNER", "1");
     }
@@ -611,7 +625,10 @@ mod sdl_switch_tests {
     #[test]
     fn larp_sdl_triage_switch_passes_through_every_input_mode() {
         const KEY: &str = "LARP_SDL";
-        assert!(!is_managed_larp_env(KEY), "{KEY} must reach the game when set by hand");
+        assert!(
+            !is_managed_larp_env(KEY),
+            "{KEY} must reach the game when set by hand"
+        );
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path().join("launcher");
         let game = temp.path().join("game");
@@ -627,12 +644,18 @@ mod sdl_switch_tests {
             },
             ..Default::default()
         };
-        for mode in [PlayStationInput::Auto, PlayStationInput::Native, PlayStationInput::Sdl] {
+        for mode in [
+            PlayStationInput::Auto,
+            PlayStationInput::Native,
+            PlayStationInput::Sdl,
+        ] {
             config.launch.ds_input = mode;
             for kind in [Kind::Play, Kind::Shaders] {
                 let child = prepare_command(&config, &root, kind).unwrap();
                 assert!(
-                    !child.get_envs().any(|(key, _)| key.eq_ignore_ascii_case(KEY)),
+                    !child
+                        .get_envs()
+                        .any(|(key, _)| key.eq_ignore_ascii_case(KEY)),
                     "{KEY} named by the launch in {mode:?} for {kind:?}"
                 );
             }

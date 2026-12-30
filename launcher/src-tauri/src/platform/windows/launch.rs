@@ -218,10 +218,7 @@ mod stop_tests {
             game_window(false, &class("larp")),
             Some(GameWindow::Presenter)
         );
-        assert_eq!(
-            game_window(true, &class("title")),
-            Some(GameWindow::Title)
-        );
+        assert_eq!(game_window(true, &class("title")), Some(GameWindow::Title));
         for other in ["", "larp-backdrop", "#32770", "ModOverlay"] {
             assert_eq!(game_window(false, &class(other)), None, "{other}");
         }

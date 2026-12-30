@@ -18,11 +18,14 @@ fn clarify_umu_probe(line: &mut Line, core: &Path) {
         && let Some(path) = line.text.strip_prefix("WARNING: Executable not found: Z:")
         && core.is_absolute()
         && core.file_name().is_some_and(|name| name == "vodka.exe")
-        && core.to_str().is_some_and(|native| native.replace('/', "\\") == path)
+        && core
+            .to_str()
+            .is_some_and(|native| native.replace('/', "\\") == path)
         && core.symlink_metadata().is_ok_and(|m| m.is_file())
         && File::open(core).is_ok()
     {
-        line.text = "umu could not check the Wine path. The launcher verified vodka.exe on Linux.".into();
+        line.text =
+            "umu could not check the Wine path. The launcher verified vodka.exe on Linux.".into();
     }
 }
 
@@ -65,7 +68,8 @@ pub(super) fn warn_foreign_shaders(config: &Config, root: &Path, output: &mut Ou
 }
 
 fn warn_shader_pack_mismatch(config: &Config, root: &Path, output: &mut Output) {
-    if let Some(detail) = crate::pcsetup::shader_pack_warning(config, root, env!("VODKA_BUILD_ID")) {
+    if let Some(detail) = crate::pcsetup::shader_pack_warning(config, root, env!("VODKA_BUILD_ID"))
+    {
         output.note(format!("Warning: {detail}"));
     }
 }
@@ -255,7 +259,13 @@ impl Runner {
         };
         let base = base.to_owned();
         let user_details = std::env::var_os(gpu_details::SWITCH);
-        if gpu_details::apply(&mut first, kind, &config.launch, &base, user_details.as_deref()) {
+        if gpu_details::apply(
+            &mut first,
+            kind,
+            &config.launch,
+            &base,
+            user_details.as_deref(),
+        ) {
             output.note("Light GPU crash details are on for this run (LARP_D3D12_DRED=hw) because an earlier one ended in a graphics failure. You can turn this off in Settings → Advanced.");
             output
                 .history
@@ -687,7 +697,9 @@ fn umu_probe_requires_the_exact_readable_proton_core() {
     fs::create_dir(&root).unwrap();
     let core = root.join("vodka.exe");
     let mut command = Command::new("bash");
-    command.env("VODKA_EXPECTED_CORE", &core).env("VODKA_RUNNER", "wine");
+    command
+        .env("VODKA_EXPECTED_CORE", &core)
+        .env("VODKA_RUNNER", "wine");
     assert!(proton_core(&command).is_none());
     command.env("VODKA_RUNNER", "proton");
     assert_eq!(proton_core(&command).as_ref(), Some(&core));
@@ -696,7 +708,10 @@ fn umu_probe_requires_the_exact_readable_proton_core() {
         core.to_str().unwrap().replace('/', "\\")
     );
     let check = |source, text: &str| {
-        let mut line = Line { source, text: text.into() };
+        let mut line = Line {
+            source,
+            text: text.into(),
+        };
         clarify_umu_probe(&mut line, &core);
         line.text
     };

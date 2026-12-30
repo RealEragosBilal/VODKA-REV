@@ -363,7 +363,10 @@ mod custom_frame {
         };
         let (cx, cy) = if nosize {
             let cur = current?;
-            (cur.right.checked_sub(cur.left)?, cur.bottom.checked_sub(cur.top)?)
+            (
+                cur.right.checked_sub(cur.left)?,
+                cur.bottom.checked_sub(cur.top)?,
+            )
         } else {
             (wp.cx, wp.cy)
         };
@@ -379,8 +382,12 @@ mod custom_frame {
     }
 
     fn apply_work_rect(wp: &mut WINDOWPOS, work: RECT, current: Option<RECT>) {
-        let Some(width) = work.right.checked_sub(work.left) else { return };
-        let Some(height) = work.bottom.checked_sub(work.top) else { return };
+        let Some(width) = work.right.checked_sub(work.left) else {
+            return;
+        };
+        let Some(height) = work.bottom.checked_sub(work.top) else {
+            return;
+        };
         if width <= 0 || height <= 0 {
             return;
         }
@@ -481,7 +488,12 @@ mod custom_frame {
             let mut current = RECT::default();
             if GetWindowRect(hwnd, &mut current).is_ok() && current != work {
                 let _ = SetWindowPos(
-                    hwnd, None, work.left, work.top, work.right - work.left, work.bottom - work.top,
+                    hwnd,
+                    None,
+                    work.left,
+                    work.top,
+                    work.right - work.left,
+                    work.bottom - work.top,
                     SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOOWNERZORDER,
                 );
             }
@@ -511,7 +523,10 @@ mod custom_frame {
             // can reject individual attributes, so try each independently.
             unsafe {
                 let _ = DwmSetWindowAttribute(
-                    hwnd, attribute, (&raw const value).cast(), size_of_val(&value) as u32,
+                    hwnd,
+                    attribute,
+                    (&raw const value).cast(),
+                    size_of_val(&value) as u32,
                 );
             }
         }
@@ -566,7 +581,12 @@ mod custom_frame {
     }
 
     unsafe extern "system" fn frame(
-        hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM, id: usize, _: usize,
+        hwnd: HWND,
+        msg: u32,
+        w: WPARAM,
+        l: LPARAM,
+        id: usize,
+        _: usize,
     ) -> LRESULT {
         // SAFETY: Windows passes writable STYLESTRUCT / WINDOWPOS pointers
         // for WM_STYLECHANGING and WM_WINDOWPOSCHANGING. Leave extended styles
@@ -604,8 +624,10 @@ mod custom_frame {
             }
             // Let tao and Windows process the notification first. A work-area
             // change also needs the maximized refit above (#4972).
-            if matches!(msg, WM_SETTINGCHANGE | WM_THEMECHANGED | WM_DWMCOLORIZATIONCOLORCHANGED)
-                && let Some((color, dark)) = cached_chrome(hwnd)
+            if matches!(
+                msg,
+                WM_SETTINGCHANGE | WM_THEMECHANGED | WM_DWMCOLORIZATIONCOLORCHANGED
+            ) && let Some((color, dark)) = cached_chrome(hwnd)
             {
                 paint_chrome(hwnd, color, dark);
             }
@@ -623,27 +645,66 @@ mod custom_frame {
             let style = GetWindowLongW(hwnd, GWL_STYLE) as u32;
             if style & WS_CAPTION.0 != 0 {
                 SetWindowLongW(hwnd, GWL_STYLE, (style & !WS_CAPTION.0) as i32);
-                let _ = SetWindowPos(hwnd, None, 0, 0, 0, 0,
-                    SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER);
+                let _ = SetWindowPos(
+                    hwnd,
+                    None,
+                    0,
+                    0,
+                    0,
+                    0,
+                    SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER,
+                );
             }
             let corner = DWMWCP_ROUND;
-            let _ = DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE,
-                (&raw const corner).cast(), size_of_val(&corner) as u32);
+            let _ = DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_WINDOW_CORNER_PREFERENCE,
+                (&raw const corner).cast(),
+                size_of_val(&corner) as u32,
+            );
         }
     }
 
     #[test]
     fn maximized_work_rect_respects_taskbar_secondary_monitors_and_autohide() {
-        let mon = RECT { left: 0, top: 0, right: 2560, bottom: 1440 };
-        let bottom_bar = RECT { left: 0, top: 0, right: 2560, bottom: 1392 };
-        assert_eq!(maximized_work_rect(mon, bottom_bar, EDGE_BOTTOM), Some(bottom_bar));
+        let mon = RECT {
+            left: 0,
+            top: 0,
+            right: 2560,
+            bottom: 1440,
+        };
+        let bottom_bar = RECT {
+            left: 0,
+            top: 0,
+            right: 2560,
+            bottom: 1392,
+        };
+        assert_eq!(
+            maximized_work_rect(mon, bottom_bar, EDGE_BOTTOM),
+            Some(bottom_bar)
+        );
 
-        let top_bar = RECT { left: 0, top: 48, right: 2560, bottom: 1440 };
+        let top_bar = RECT {
+            left: 0,
+            top: 48,
+            right: 2560,
+            bottom: 1440,
+        };
         assert_eq!(maximized_work_rect(mon, top_bar, 0), Some(top_bar));
 
         // Secondary monitor larger than a 1080p primary, positioned to the left with a bottom taskbar.
-        let sec_mon = RECT { left: -2560, top: 0, right: 0, bottom: 1440 };
-        let sec_work = RECT { left: -2560, top: 0, right: 0, bottom: 1392 };
+        let sec_mon = RECT {
+            left: -2560,
+            top: 0,
+            right: 0,
+            bottom: 1440,
+        };
+        let sec_work = RECT {
+            left: -2560,
+            top: 0,
+            right: 0,
+            bottom: 1392,
+        };
         let work = maximized_work_rect(sec_mon, sec_work, 0).unwrap();
         assert_eq!(work, sec_work);
 
@@ -662,11 +723,21 @@ mod custom_frame {
         // Auto-hide taskbar reserves 1 px only when rcWork equals rcMonitor.
         assert_eq!(
             maximized_work_rect(mon, mon, EDGE_BOTTOM),
-            Some(RECT { left: 0, top: 0, right: 2560, bottom: 1439 }),
+            Some(RECT {
+                left: 0,
+                top: 0,
+                right: 2560,
+                bottom: 1439
+            }),
         );
         assert_eq!(
             maximized_work_rect(mon, mon, EDGE_TOP | EDGE_LEFT),
-            Some(RECT { left: 1, top: 1, right: 2560, bottom: 1440 }),
+            Some(RECT {
+                left: 1,
+                top: 1,
+                right: 2560,
+                bottom: 1440
+            }),
         );
 
         // No-move + no-size updates (e.g. z-order/activation) are ignored.
@@ -682,24 +753,47 @@ mod custom_frame {
         use windows::core::w;
         // SAFETY: a hidden test window on this thread, destroyed before return.
         unsafe {
-            let hwnd = CreateWindowExW(WS_EX_TOOLWINDOW, w!("STATIC"), w!(""),
-                WS_OVERLAPPEDWINDOW, 20, 20, 1040, 700, None, None, None, None).unwrap();
+            let hwnd = CreateWindowExW(
+                WS_EX_TOOLWINDOW,
+                w!("STATIC"),
+                w!(""),
+                WS_OVERLAPPEDWINDOW,
+                20,
+                20,
+                1040,
+                700,
+                None,
+                None,
+                None,
+                None,
+            )
+            .unwrap();
             let initial = GetWindowLongW(hwnd, GWL_STYLE) as u32;
             let extended = GetWindowLongW(hwnd, GWL_EXSTYLE);
             assert_eq!(initial & WS_CAPTION.0, WS_CAPTION.0);
             install(hwnd);
-            assert_eq!(GetWindowLongW(hwnd, GWL_STYLE) as u32, initial & !WS_CAPTION.0);
+            assert_eq!(
+                GetWindowLongW(hwnd, GWL_STYLE) as u32,
+                initial & !WS_CAPTION.0
+            );
             for flags in [initial ^ WS_MAXIMIZEBOX.0, initial] {
                 SetWindowLongW(hwnd, GWL_STYLE, flags as i32);
-                assert_eq!(GetWindowLongW(hwnd, GWL_STYLE) as u32, flags & !WS_CAPTION.0);
+                assert_eq!(
+                    GetWindowLongW(hwnd, GWL_STYLE) as u32,
+                    flags & !WS_CAPTION.0
+                );
             }
             assert_eq!(GetWindowLongW(hwnd, GWL_EXSTYLE), extended);
             // Windows 10 does not expose the corner preference.
             let mut corner = windows::Win32::Graphics::Dwm::DWMWCP_DEFAULT;
             if windows::Win32::Graphics::Dwm::DwmGetWindowAttribute(
-                hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, (&raw mut corner).cast(),
+                hwnd,
+                DWMWA_WINDOW_CORNER_PREFERENCE,
+                (&raw mut corner).cast(),
                 size_of_val(&corner) as u32,
-            ).is_ok() {
+            )
+            .is_ok()
+            {
                 assert_eq!(corner, DWMWCP_ROUND);
             }
             assert!(!IsWindowVisible(hwnd).as_bool());
@@ -716,7 +810,12 @@ mod custom_frame {
         }
         // Installed first, so it gets what `frame` passes on (as tao does).
         unsafe extern "system" fn below(
-            hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM, _: usize, _: usize,
+            hwnd: HWND,
+            msg: u32,
+            w: WPARAM,
+            l: LPARAM,
+            _: usize,
+            _: usize,
         ) -> LRESULT {
             if matches!(msg, WM_NCPAINT | WM_NCACTIVATE) {
                 SEEN.with_borrow_mut(|seen| seen.push((msg, l.0)));
@@ -726,8 +825,21 @@ mod custom_frame {
         }
         // SAFETY: a hidden test window on this thread, destroyed before return.
         unsafe {
-            let hwnd = CreateWindowExW(WS_EX_TOOLWINDOW, w!("STATIC"), w!(""),
-                WS_OVERLAPPEDWINDOW, 20, 20, 1040, 700, None, None, None, None).unwrap();
+            let hwnd = CreateWindowExW(
+                WS_EX_TOOLWINDOW,
+                w!("STATIC"),
+                w!(""),
+                WS_OVERLAPPEDWINDOW,
+                20,
+                20,
+                1040,
+                700,
+                None,
+                None,
+                None,
+                None,
+            )
+            .unwrap();
             assert!(SetWindowSubclass(hwnd, Some(below), 7, 0).as_bool());
             install(hwnd);
             set_chrome(hwnd, 0x00_20_18_10, true);
@@ -758,7 +870,8 @@ mod custom_frame {
                 None,
                 None,
                 None,
-            ).unwrap();
+            )
+            .unwrap();
             install(hwnd);
 
             let monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
@@ -784,7 +897,8 @@ mod custom_frame {
                 mon.right - mon.left,
                 mon.bottom - mon.top,
                 SWP_NOACTIVATE | SWP_NOZORDER,
-            ).unwrap();
+            )
+            .unwrap();
             let mut actual = RECT::default();
             GetWindowRect(hwnd, &mut actual).unwrap();
             assert_eq!(actual, expected);
@@ -814,7 +928,12 @@ mod custom_frame {
         // Simulate a reset further down the subclass chain. Repainting before
         // DefSubclassProc would leave the window with these light attributes.
         unsafe extern "system" fn reset(
-            hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM, id: usize, _: usize,
+            hwnd: HWND,
+            msg: u32,
+            w: WPARAM,
+            l: LPARAM,
+            id: usize,
+            _: usize,
         ) -> LRESULT {
             // SAFETY: forward the original message on the owning thread.
             unsafe {
@@ -822,7 +941,10 @@ mod custom_frame {
                     let _ = RemoveWindowSubclass(hwnd, Some(reset), id);
                 }
                 let result = DefSubclassProc(hwnd, msg, w, l);
-                if matches!(msg, WM_SETTINGCHANGE | WM_THEMECHANGED | WM_DWMCOLORIZATIONCOLORCHANGED) {
+                if matches!(
+                    msg,
+                    WM_SETTINGCHANGE | WM_THEMECHANGED | WM_DWMCOLORIZATIONCOLORCHANGED
+                ) {
                     paint_chrome(hwnd, 0x00ff_ffff, false);
                 }
                 result
@@ -832,16 +954,31 @@ mod custom_frame {
         // SAFETY: this thread owns the hidden, non-activating tool window.
         unsafe {
             let hwnd = CreateWindowExW(
-                WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, w!("STATIC"), w!(""),
-                WS_OVERLAPPEDWINDOW, 20, 20, 640, 480, None, None, None, None,
-            ).unwrap();
+                WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+                w!("STATIC"),
+                w!(""),
+                WS_OVERLAPPEDWINDOW,
+                20,
+                20,
+                640,
+                480,
+                None,
+                None,
+                None,
+                None,
+            )
+            .unwrap();
             let _window = HiddenWindow(hwnd);
             assert!(SetWindowSubclass(hwnd, Some(reset), 1, 0).as_bool());
             install(hwnd);
             let color = 0x0033_2211;
             set_chrome(hwnd, 0x00f3_f6f7, false);
             set_chrome(hwnd, color, true);
-            for msg in [WM_SETTINGCHANGE, WM_THEMECHANGED, WM_DWMCOLORIZATIONCOLORCHANGED] {
+            for msg in [
+                WM_SETTINGCHANGE,
+                WM_THEMECHANGED,
+                WM_DWMCOLORIZATIONCOLORCHANGED,
+            ] {
                 let _ = SendMessageW(hwnd, msg, None, None);
                 assert_eq!(cached_chrome(hwnd), Some((color, true)));
                 for (attr, expected) in [
@@ -853,14 +990,20 @@ mod custom_frame {
                     // Some Windows 11 builds accept border and caption color writes
                     // but reject readback with E_INVALIDARG. Check cached state above.
                     match DwmGetWindowAttribute(
-                        hwnd, attr, (&raw mut actual).cast(), size_of::<u32>() as u32,
+                        hwnd,
+                        attr,
+                        (&raw mut actual).cast(),
+                        size_of::<u32>() as u32,
                     ) {
                         Ok(()) => assert_eq!(actual, expected, "msg={msg:#x}, attr={attr:?}"),
                         Err(e) => {
                             assert_eq!(e.code(), E_INVALIDARG, "{attr:?}: {e}");
                             if msg == WM_SETTINGCHANGE {
                                 let write = DwmSetWindowAttribute(
-                                    hwnd, attr, (&raw const expected).cast(), size_of::<u32>() as u32,
+                                    hwnd,
+                                    attr,
+                                    (&raw const expected).cast(),
+                                    size_of::<u32>() as u32,
                                 );
                                 eprintln!("DWM {attr:?} readback unavailable, write: {write:?}");
                                 if let Err(e) = write {
@@ -887,9 +1030,20 @@ mod custom_frame {
                     style |= WS_MAXIMIZE;
                 }
                 let hwnd = CreateWindowExW(
-                    WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, w!("STATIC"), w!(""),
-                    style, 20, 20, 640, 480, None, None, None, None,
-                ).unwrap();
+                    WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+                    w!("STATIC"),
+                    w!(""),
+                    style,
+                    20,
+                    20,
+                    640,
+                    480,
+                    None,
+                    None,
+                    None,
+                    None,
+                )
+                .unwrap();
                 install(hwnd);
                 let monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
                 let mut info = MONITORINFO {
@@ -909,10 +1063,15 @@ mod custom_frame {
                 ] {
                     // Bypass the usual WM_WINDOWPOSCHANGING clamp to simulate stale bounds.
                     SetWindowPos(
-                        hwnd, None, work.left + 10, work.top + 10,
-                        work.right - work.left - 20, work.bottom - work.top - 20,
+                        hwnd,
+                        None,
+                        work.left + 10,
+                        work.top + 10,
+                        work.right - work.left - 20,
+                        work.bottom - work.top - 20,
                         SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOSENDCHANGING,
-                    ).unwrap();
+                    )
+                    .unwrap();
                     let mut stale = RECT::default();
                     GetWindowRect(hwnd, &mut stale).unwrap();
                     assert_ne!(stale, work);
@@ -951,8 +1110,14 @@ mod custom_frame {
                 None,
                 None,
                 None,
-            ).unwrap();
-            let _ = SetLayeredWindowAttributes(hwnd, windows::Win32::Foundation::COLORREF(0), 0, LWA_ALPHA);
+            )
+            .unwrap();
+            let _ = SetLayeredWindowAttributes(
+                hwnd,
+                windows::Win32::Foundation::COLORREF(0),
+                0,
+                LWA_ALPHA,
+            );
             install(hwnd);
 
             // Real maximize path: Windows sets WS_MAXIMIZE before WM_WINDOWPOSCHANGING.
@@ -989,7 +1154,15 @@ mod custom_frame {
             let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
             assert!(!IsZoomed(hwnd).as_bool());
             GetWindowRect(hwnd, &mut actual).unwrap();
-            assert_eq!(actual, RECT { left: 20, top: 20, right: 1060, bottom: 720 });
+            assert_eq!(
+                actual,
+                RECT {
+                    left: 20,
+                    top: 20,
+                    right: 1060,
+                    bottom: 720
+                }
+            );
 
             DestroyWindow(hwnd).unwrap();
         }
@@ -1041,7 +1214,9 @@ pub fn open(app: &AppHandle) -> anyhow::Result<()> {
     let base = &launcher.base;
     let config = &app.config().app.windows[0];
     let saved_config = Config::read_saved(base).ok().flatten();
-    let enabled = saved_config.as_ref().is_none_or(|c| c.remember_window_state);
+    let enabled = saved_config
+        .as_ref()
+        .is_none_or(|c| c.remember_window_state);
     let saved = if enabled { read_saved(base) } else { None };
     let restore = saved.and_then(|p| {
         let monitors = app.available_monitors().ok()?;
@@ -1211,7 +1386,14 @@ mod tests {
                 || exists,
             );
             assert_eq!(result, expected);
-            assert_eq!(attempts, if exists { vec![false] } else { vec![false, true] });
+            assert_eq!(
+                attempts,
+                if exists {
+                    vec![false]
+                } else {
+                    vec![false, true]
+                }
+            );
         }
     }
 
@@ -1453,12 +1635,21 @@ mod tests {
             colors: Default::default(),
         };
         custom.colors.insert("bg-elevated".into(), "#112233".into());
-        assert_eq!(caption_colorref_and_dark(Some(&custom)), (0x00f3_f6f7, false));
+        assert_eq!(
+            caption_colorref_and_dark(Some(&custom)),
+            (0x00f3_f6f7, false)
+        );
         custom.colors.insert("bg".into(), " #1a2B3c ".into());
-        assert_eq!(caption_colorref_and_dark(Some(&custom)), (0x003c_2b1a, true));
+        assert_eq!(
+            caption_colorref_and_dark(Some(&custom)),
+            (0x003c_2b1a, true)
+        );
         for invalid in ["invalid", "#+12233"] {
             custom.colors.insert("bg".into(), invalid.into());
-            assert_eq!(caption_colorref_and_dark(Some(&custom)), (0x00f3_f6f7, false));
+            assert_eq!(
+                caption_colorref_and_dark(Some(&custom)),
+                (0x00f3_f6f7, false)
+            );
         }
     }
 }

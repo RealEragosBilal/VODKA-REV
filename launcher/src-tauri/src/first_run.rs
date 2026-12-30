@@ -104,7 +104,11 @@ mod tests {
             let fallback = dir.join(name);
             fs::write(&fallback, r#"<Game><Identity Version="1.2.3.4"/></Game>"#).unwrap();
             assert_eq!(manifest_version(dir).as_deref(), Some("1.2.3.4"));
-            for name in ["MicrosoftGame.Config", "MicrosoftGame.config", "mICROSOFTgame.CONFIG"] {
+            for name in [
+                "MicrosoftGame.Config",
+                "MicrosoftGame.config",
+                "mICROSOFTgame.CONFIG",
+            ] {
                 let primary = dir.join(name);
                 fs::write(&primary, r#"<Game><Identity Version="5.6.7.8"/></Game>"#).unwrap();
                 assert_eq!(manifest_version(dir).as_deref(), Some("5.6.7.8"));
@@ -143,7 +147,10 @@ mod tests {
             (game.as_path(), standard.as_path()),
             (custom.as_path(), custom.as_path()),
         ] {
-            assert_eq!(resolve_game_path(path.to_owned()).unwrap(), (game.clone(), file.to_owned()));
+            assert_eq!(
+                resolve_game_path(path.to_owned()).unwrap(),
+                (game.clone(), file.to_owned())
+            );
             assert_eq!(inspect(path).unwrap(), None);
         }
     }

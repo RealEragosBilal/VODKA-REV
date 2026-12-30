@@ -262,8 +262,20 @@ fn auto_resolution_overrides_only_a_different_console_default() {
         cfg.launch.console = console.into();
         cfg.launch.resolution = resolution.into();
         for kind in [Kind::Play, Kind::Shaders] {
-            let cmd = build(&LaunchContext, &cfg, root, kind, None, true, Some((1920, 1080))).unwrap();
-            assert_eq!(child_env(&cmd, "LARP_RESOLUTION"), expected.map(std::ffi::OsStr::new));
+            let cmd = build(
+                &LaunchContext,
+                &cfg,
+                root,
+                kind,
+                None,
+                true,
+                Some((1920, 1080)),
+            )
+            .unwrap();
+            assert_eq!(
+                child_env(&cmd, "LARP_RESOLUTION"),
+                expected.map(std::ffi::OsStr::new)
+            );
         }
     }
 }
@@ -276,11 +288,38 @@ fn only_play_gets_the_display_and_none_for_last_used() {
     let mut cfg = shader_config(root);
     cfg.launch.prepare_mode = "balanced".into();
     let id = r"\\?\DISPLAY#DEL41A8#uid1";
-    for (choice, expected) in [("last", None), ("no such value", None), ("primary", Some("primary")), (id, Some(id))] {
+    for (choice, expected) in [
+        ("last", None),
+        ("no such value", None),
+        ("primary", Some("primary")),
+        (id, Some(id)),
+    ] {
         cfg.launch.game_display = choice.into();
-        let play = build(&LaunchContext, &cfg, root, Kind::Play, None, true, Some((1920, 1080))).unwrap();
-        assert_eq!(child_env(&play, "LARP_DISPLAY"), expected.map(std::ffi::OsStr::new), "{choice}");
-        let shaders = build(&LaunchContext, &cfg, root, Kind::Shaders, None, true, Some((1920, 1080))).unwrap();
+        let play = build(
+            &LaunchContext,
+            &cfg,
+            root,
+            Kind::Play,
+            None,
+            true,
+            Some((1920, 1080)),
+        )
+        .unwrap();
+        assert_eq!(
+            child_env(&play, "LARP_DISPLAY"),
+            expected.map(std::ffi::OsStr::new),
+            "{choice}"
+        );
+        let shaders = build(
+            &LaunchContext,
+            &cfg,
+            root,
+            Kind::Shaders,
+            None,
+            true,
+            Some((1920, 1080)),
+        )
+        .unwrap();
         assert_eq!(child_env(&shaders, "LARP_DISPLAY"), None);
     }
 }
@@ -301,11 +340,35 @@ fn auto_ultrawide_leaves_the_native_display_size_to_the_game() {
         // Surround and portrait arrays exceed auto_res. Keep the INI in charge.
         ((11520, 2160), true, "default", None, None),
         ((3840, 6480), true, "default", None, None),
-        ((3840, 1600), true, "2560x1440", Some("2560x1440"), Some("2560x1440")),
-        ((3840, 1600), true, "3440x1440", Some("3440x1440"), Some("3440x1440")),
-        ((3840, 1600), false, "default", Some("2560x1440"), Some("3440x1440")),
+        (
+            (3840, 1600),
+            true,
+            "2560x1440",
+            Some("2560x1440"),
+            Some("2560x1440"),
+        ),
+        (
+            (3840, 1600),
+            true,
+            "3440x1440",
+            Some("3440x1440"),
+            Some("3440x1440"),
+        ),
+        (
+            (3840, 1600),
+            false,
+            "default",
+            Some("2560x1440"),
+            Some("3440x1440"),
+        ),
         ((5120, 2160), false, "default", Some("2560x1440"), None),
-        ((5120, 1440), false, "default", Some("2560x1440"), Some("3440x1440")),
+        (
+            (5120, 1440),
+            false,
+            "default",
+            Some("2560x1440"),
+            Some("3440x1440"),
+        ),
         ((2560, 1080), false, "default", None, Some("1920x1080")),
     ] {
         cfg.launch.ultrawide = ultrawide;
@@ -313,11 +376,24 @@ fn auto_ultrawide_leaves_the_native_display_size_to_the_game() {
         for (console, expected) in [("series-s", s), ("series-x", x)] {
             cfg.launch.console = console.into();
             for kind in [Kind::Play, Kind::Shaders] {
-                let cmd = build(&LaunchContext, &cfg, root, kind, None, true, Some(display)).unwrap();
+                let cmd =
+                    build(&LaunchContext, &cfg, root, kind, None, true, Some(display)).unwrap();
                 let case = format!("{display:?} ultrawide={ultrawide} {resolution} {console}");
-                assert_eq!(child_env(&cmd, "LARP_RESOLUTION"), expected.map(std::ffi::OsStr::new), "{case}");
-                let toggle = if ultrawide && resolution == "default" { "1" } else { "0" };
-                assert_eq!(child_env(&cmd, "LARP_ULTRAWIDE"), Some(std::ffi::OsStr::new(toggle)), "{case}");
+                assert_eq!(
+                    child_env(&cmd, "LARP_RESOLUTION"),
+                    expected.map(std::ffi::OsStr::new),
+                    "{case}"
+                );
+                let toggle = if ultrawide && resolution == "default" {
+                    "1"
+                } else {
+                    "0"
+                };
+                assert_eq!(
+                    child_env(&cmd, "LARP_ULTRAWIDE"),
+                    Some(std::ffi::OsStr::new(toggle)),
+                    "{case}"
+                );
             }
         }
     }
@@ -808,17 +884,19 @@ fn mfg_unlocker_auto_resolves_and_requires_streamline() {
 
     let mut launch = config::LaunchOptions::default();
     assert!(launch.use_mfg_unlocker);
-    let resolve =
-        |launch: &config::LaunchOptions, streamline, arch: Option<&str>, generator: &str, mult: &str| {
-            let saved = Values::from([
-                ("frame_generator".into(), generator.into()),
-                ("frame_generation".into(), mult.into()),
-            ]);
-            let choice = FrameGenChoice::resolve(|_| None, &saved);
-            let runtime =
-                dlss_fg_runtime(launch, streamline, choice, || arch.map(str::to_owned));
-            resolve_mfg_unlocker(&root, &game, launch, runtime).unwrap()
-        };
+    let resolve = |launch: &config::LaunchOptions,
+                   streamline,
+                   arch: Option<&str>,
+                   generator: &str,
+                   mult: &str| {
+        let saved = Values::from([
+            ("frame_generator".into(), generator.into()),
+            ("frame_generation".into(), mult.into()),
+        ]);
+        let choice = FrameGenChoice::resolve(|_| None, &saved);
+        let runtime = dlss_fg_runtime(launch, streamline, choice, || arch.map(str::to_owned));
+        resolve_mfg_unlocker(&root, &game, launch, runtime).unwrap()
+    };
     for (arch, mult, expected) in [
         ("blackwell", "2x", false),
         ("blackwell", "4x", false),

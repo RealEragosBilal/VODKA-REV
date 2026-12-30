@@ -2482,4 +2482,8 @@ export default {
   "The controller could not be read. Change buttons in the game menu instead.": "無法讀取手把。請在遊戲選單中變更按鍵。",
   "Aircraft bumper yaw (Controls) puts yaw on L1/R1, fire on Cross and the weapon wheel on Square.": "肩鍵控制飛行器偏航（操作設定）會把偏航放在 L1/R1，開火放在 × 鍵，武器輪盤放在 □ 鍵。",
   "Controller's own": "手把本身的顏色",
+  "Open VODKA-REV on GitHub": "Open VODKA-REV on GitHub (github.com/RealEragosBilal/VODKA-REV)",
+  "VODKA-REV on GitHub": "VODKA-REV on GitHub",
+  "VODKA-REV source code and releases": "VODKA-REV source code and releases",
+  "Source code and releases": "Source code and releases",
 } satisfies Record<string, string>

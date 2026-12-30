@@ -2409,4 +2409,8 @@ export default {
   "The controller could not be read. Change buttons in the game menu instead.": "コントローラーを読み取れませんでした。ゲーム内メニューでボタンを変更してください。",
   "Aircraft bumper yaw (Controls) puts yaw on L1/R1, fire on Cross and the weapon wheel on Square.": "「航空機のバンパーヨー操作」(操作)では、ヨーが L1/R1、射撃が × ボタン、武器ホイールが □ ボタンになります。",
   "Controller's own": "コントローラー本来の色",
+  "Open VODKA-REV on GitHub": "Open VODKA-REV on GitHub (github.com/RealEragosBilal/VODKA-REV)",
+  "VODKA-REV on GitHub": "VODKA-REV on GitHub",
+  "VODKA-REV source code and releases": "VODKA-REV source code and releases",
+  "Source code and releases": "Source code and releases",
 } satisfies Record<string, string>

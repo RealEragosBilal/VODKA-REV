@@ -2482,4 +2482,8 @@ export default {
   "The controller could not be read. Change buttons in the game menu instead.": "La manette n’a pas pu être lue. Changez les boutons dans le menu du jeu.",
   "Aircraft bumper yaw (Controls) puts yaw on L1/R1, fire on Cross and the weapon wheel on Square.": "Lacet avec les gâchettes supérieures (Commandes) met le lacet sur L1/R1, le tir sur Croix et la roue d’armes sur Carré.",
   "Controller's own": "Couleur de la manette",
+  "Open VODKA-REV on GitHub": "Open VODKA-REV on GitHub (github.com/RealEragosBilal/VODKA-REV)",
+  "VODKA-REV on GitHub": "VODKA-REV on GitHub",
+  "VODKA-REV source code and releases": "VODKA-REV source code and releases",
+  "Source code and releases": "Source code and releases",
 } satisfies Record<string, string>

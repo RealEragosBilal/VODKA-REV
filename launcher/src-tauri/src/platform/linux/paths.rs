@@ -173,13 +173,25 @@ pub(crate) fn fixed_drive(path: &Path) -> bool {
         return false;
     };
     // Desktops mount removable drives here.
-    let removable = ["/media", "/run/media"].iter().any(|dir| path.starts_with(dir));
+    let removable = ["/media", "/run/media"]
+        .iter()
+        .any(|dir| path.starts_with(dir));
     path.is_absolute() && !removable && !on_share(&mounts, path)
 }
 
 fn on_share(mounts: &str, path: &Path) -> bool {
     const SHARES: [&str; 11] = [
-        "nfs", "nfs4", "cifs", "smb3", "smbfs", "9p", "afs", "ceph", "autofs", "fuse.sshfs", "fuse.rclone",
+        "nfs",
+        "nfs4",
+        "cifs",
+        "smb3",
+        "smbfs",
+        "9p",
+        "afs",
+        "ceph",
+        "autofs",
+        "fuse.sshfs",
+        "fuse.rclone",
     ];
     mounts
         .lines()

@@ -2253,4 +2253,8 @@ export default {
   "The controller could not be read. Change buttons in the game menu instead.": "Não foi possível ler o controle. Mude os botões no menu do jogo.",
   "Aircraft bumper yaw (Controls) puts yaw on L1/R1, fire on Cross and the weapon wheel on Square.": "Guinada com os botões superiores (Controles) põe a guinada em L1/R1, o tiro em Xis e a roda de armas em Quadrado.",
   "Controller's own": "Cor do controle",
+  "Open VODKA-REV on GitHub": "Open VODKA-REV on GitHub (github.com/RealEragosBilal/VODKA-REV)",
+  "VODKA-REV on GitHub": "VODKA-REV on GitHub",
+  "VODKA-REV source code and releases": "VODKA-REV source code and releases",
+  "Source code and releases": "Source code and releases",
 } satisfies Record<string, string>

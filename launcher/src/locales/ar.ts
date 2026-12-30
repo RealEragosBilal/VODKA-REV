@@ -2253,4 +2253,8 @@ export default {
   "The controller could not be read. Change buttons in the game menu instead.": "تعذرت قراءة وحدة التحكم. غيّر الأزرار من قائمة اللعبة بدلًا من ذلك.",
   "Aircraft bumper yaw (Controls) puts yaw on L1/R1, fire on Cross and the weapon wheel on Square.": "انعراج الطائرة بأزرار الكتف (عناصر التحكم) يضع الانعراج على L1/R1 وإطلاق النار على Cross وعجلة الأسلحة على Square.",
   "Controller's own": "لون وحدة التحكم",
+  "Open VODKA-REV on GitHub": "Open VODKA-REV on GitHub (github.com/RealEragosBilal/VODKA-REV)",
+  "VODKA-REV on GitHub": "VODKA-REV on GitHub",
+  "VODKA-REV source code and releases": "VODKA-REV source code and releases",
+  "Source code and releases": "Source code and releases",
 } satisfies Record<string, string>

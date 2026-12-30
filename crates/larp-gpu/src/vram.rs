@@ -393,7 +393,10 @@ mod tests {
     fn legacy_observations_match_only_single_pass_settings() {
         let settings = Settings::from_choices("series-s", "1920x1080", |_| "default".into());
         let mut old = serde_json::to_value(&settings).unwrap();
-        assert_eq!(old.as_object_mut().unwrap().remove("rrPreset").unwrap(), "auto");
+        assert_eq!(
+            old.as_object_mut().unwrap().remove("rrPreset").unwrap(),
+            "auto"
+        );
         old.as_object_mut().unwrap().remove("neuralRenderingPasses");
         assert_eq!(serde_json::from_value::<Settings>(old).unwrap(), settings);
         assert_eq!(settings.neural_rendering_passes, "1x");

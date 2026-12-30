@@ -107,7 +107,9 @@ pub(super) fn dlss_fg_runtime(
     }
     match nvidia_arch().as_deref() {
         Some("turing" | "ampere") if int8 => DlssFg::Int8,
-        Some("turing" | "ampere") if launch.use_mfg_unlocker && choice.starts_dlss() => DlssFg::Unlocker,
+        Some("turing" | "ampere") if launch.use_mfg_unlocker && choice.starts_dlss() => {
+            DlssFg::Unlocker
+        }
         // Native 2x is ready without a plugin (#3798).
         Some("ada")
             if launch.use_mfg_unlocker && choice.starts_dlss() && choice.multiplier != "2x" =>

@@ -34,8 +34,10 @@ const PACKAGE_URL: &str =
     "https://git.gtahub.st/skuza/vodka/releases/download/v0.9.0/virage-v0.7.3.post1-win-x64.zip";
 
 fn package_redirect(url: &str) -> bool {
-    let Some((id, file)) = url.strip_prefix("https://lucia.st/git/skuza/vodka/v0.9.0/")
-        .and_then(|path| path.split_once('/')) else {
+    let Some((id, file)) = url
+        .strip_prefix("https://lucia.st/git/skuza/vodka/v0.9.0/")
+        .and_then(|path| path.split_once('/'))
+    else {
         return false;
     };
     !id.is_empty() && id.bytes().all(|b| b.is_ascii_digit()) && file == format!("{PACKAGE}.zip")
@@ -45,7 +47,9 @@ fn package_redirect(url: &str) -> bool {
 fn benchmark_package_only_accepts_its_gtahub_attachment() {
     let target = format!("https://lucia.st/git/skuza/vodka/v0.9.0/18745/{PACKAGE}.zip");
     assert!(package_redirect(&target));
-    assert!(!package_redirect(&target.replace("lucia.st", "example.org")));
+    assert!(!package_redirect(
+        &target.replace("lucia.st", "example.org")
+    ));
     assert!(!package_redirect(&target.replace("v0.9.0", "v0.9.1")));
     assert!(!package_redirect(&target.replace(PACKAGE, "other")));
 }

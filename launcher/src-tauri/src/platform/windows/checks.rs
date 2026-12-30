@@ -91,7 +91,9 @@ fn select_adapter(
             _ => {}
         }
     }
-    integrated.map(|card| (card, true)).or(first.map(|card| (card, false)))
+    integrated
+        .map(|card| (card, true))
+        .or(first.map(|card| (card, false)))
 }
 
 use crate::pcsetup::dxr::{Stage, TierQuery};
@@ -106,7 +108,10 @@ fn host_tier(facts: &Facts, query: impl FnOnce(Option<(u32, i32)>) -> TierQuery)
     if facts.host_usable {
         query(facts.luid)
     } else {
-        TierQuery::Failed { stage: Stage::Device, hresult: HOST_UNSUPPORTED }
+        TierQuery::Failed {
+            stage: Stage::Device,
+            hresult: HOST_UNSUPPORTED,
+        }
     }
 }
 
@@ -218,11 +223,18 @@ pub(crate) fn check_nvprofile(facts: &Facts, exe: &Path, root: &Path) -> Option<
         return None;
     }
     let result = crate::instance::probe(exe.parent()?, || {
-        command(exe).current_dir(root).arg("nvprofile").status().ok()?.code()
+        command(exe)
+            .current_dir(root)
+            .arg("nvprofile")
+            .status()
+            .ok()?
+            .code()
     });
     Some(match result {
         Err(error) if error.is::<crate::instance::InstallBusy>() => Check::new(
-            "nvprofile", "NVIDIA shader cache profile", Status::Info,
+            "nvprofile",
+            "NVIDIA shader cache profile",
+            Status::Info,
             "Check pending. Recheck when the installation is no longer in use.",
         ),
         other => nvprofile_check(other.ok().flatten()),
@@ -566,7 +578,8 @@ pub(crate) fn free_gb(path: &Path) -> Option<f64> {
     wide.push(0);
     let mut free_bytes = 0u64;
     // SAFETY: `wide` is NUL-terminated UTF-16 and `free_bytes` is a valid out pointer.
-    unsafe { GetDiskFreeSpaceExW(PCWSTR(wide.as_ptr()), Some(&mut free_bytes), None, None) }.ok()?;
+    unsafe { GetDiskFreeSpaceExW(PCWSTR(wide.as_ptr()), Some(&mut free_bytes), None, None) }
+        .ok()?;
     Some(free_bytes as f64 / (1u64 << 30) as f64)
 }
 
@@ -607,7 +620,9 @@ pub(crate) fn check_dxr(facts: &Facts, exe: Option<&Path>) -> Option<Check> {
         return None;
     }
     let agility = exe.and_then(super::dxr::agility_dir);
-    let tier = host_tier(facts, |luid| super::dxr::query_tier(luid, agility.as_deref()));
+    let tier = host_tier(facts, |luid| {
+        super::dxr::query_tier(luid, agility.as_deref())
+    });
     let text = exe.and_then(Path::to_str);
     let drs = match (facts.vendor, exe) {
         (0x10de, Some(exe)) => super::dxr::read(exe),
@@ -621,13 +636,23 @@ pub(crate) fn check_dxr(facts: &Facts, exe: Option<&Path>) -> Option<Check> {
     let backup = super::dxr::load_backup();
     let free = match (&backup, text) {
         (Ok(None), _) => true,
-        (Ok(Some(old)), Some(t)) => {
-            !old.outstanding(|other| if other.eq_ignore_ascii_case(t) { drs.clone() } else { super::dxr::read(Path::new(other)) })
-        }
+        (Ok(Some(old)), Some(t)) => !old.outstanding(|other| {
+            if other.eq_ignore_ascii_case(t) {
+                drs.clone()
+            } else {
+                super::dxr::read(Path::new(other))
+            }
+        }),
         _ => false,
     };
     let repair = text.is_some_and(|t| repair_plan(t, &drs).is_ok()) && stamped() && free;
-    let restore = text.is_some_and(|t| backup.as_ref().ok().and_then(Option::as_ref).is_some_and(|b| b.restorable(t, &drs)));
+    let restore = text.is_some_and(|t| {
+        backup
+            .as_ref()
+            .ok()
+            .and_then(Option::as_ref)
+            .is_some_and(|b| b.restorable(t, &drs))
+    });
     let app = exe
         .and_then(Path::file_name)
         .map_or_else(|| "vodka.exe".into(), |n| n.to_string_lossy().into_owned());
@@ -658,7 +683,9 @@ pub(crate) fn run_checks(config: &Config, root: &Path, console: &str, texture: &
     checks.push(check_controllers(&procs));
     checks.extend(check_overlays(&procs));
     checks.push(check_memory(&facts, &config.paths.cache_dir));
-    checks.extend(crate::pcsetup::check_memory_channels(crate::memory::detect()));
+    checks.extend(crate::pcsetup::check_memory_channels(
+        crate::memory::detect(),
+    ));
     checks
 }
 
@@ -724,7 +751,10 @@ mod tests {
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path();
         let _guard = crate::instance::lock_install(root).unwrap();
-        let facts = Facts { vendor: 0x10de, ..Default::default() };
+        let facts = Facts {
+            vendor: 0x10de,
+            ..Default::default()
+        };
         let check = check_nvprofile(&facts, &root.join("absent.exe"), root).unwrap();
         assert_eq!(check.id, "nvprofile");
         assert_eq!(check.status, Status::Info);
@@ -771,25 +801,49 @@ mod tests {
     fn setup_shows_the_adapter_the_runtime_host_device_selects() {
         use super::super::dxr::HostFit::{self, Discrete, Integrated, Unusable};
         let card = |id: u32, vendor| super::super::hardware::Adapter {
-            luid: LUID { LowPart: id, HighPart: 0 },
+            luid: LUID {
+                LowPart: id,
+                HighPart: 0,
+            },
             gpu: format!("Card {id}"),
             vendor,
             vram: 8 << 30,
             umd: Some((32u64 << 48) | (15 << 16) | 7242),
         };
         let fits = |table: &'static [(u32, HostFit)]| {
-            move |c: &super::super::hardware::Adapter| table.iter().find(|(id, _)| *id == c.luid.LowPart).unwrap().1
+            move |c: &super::super::hardware::Adapter| {
+                table
+                    .iter()
+                    .find(|(id, _)| *id == c.luid.LowPart)
+                    .unwrap()
+                    .1
+            }
         };
         let pick = |cards, table| adapter_facts(cards, fits(table), |_| Hags::Enabled);
         // Hybrid laptop with the integrated GPU listed first: the discrete one.
-        let hybrid = pick(vec![card(1, 0x8086), card(2, 0x10de)], &[(1, Integrated), (2, Discrete)]);
-        assert_eq!((hybrid.gpu.as_str(), hybrid.vendor, hybrid.luid), ("Card 2", 0x10de, Some((2, 0))));
-        assert_eq!((hybrid.adapters, hybrid.hags, hybrid.nvidia_driver), (2, Hags::Enabled, Some((572, 42))));
+        let hybrid = pick(
+            vec![card(1, 0x8086), card(2, 0x10de)],
+            &[(1, Integrated), (2, Discrete)],
+        );
+        assert_eq!(
+            (hybrid.gpu.as_str(), hybrid.vendor, hybrid.luid),
+            ("Card 2", 0x10de, Some((2, 0)))
+        );
+        assert_eq!(
+            (hybrid.adapters, hybrid.hags, hybrid.nvidia_driver),
+            (2, Hags::Enabled, Some((572, 42)))
+        );
         // The first adapter cannot make the host device: skipped.
-        let failed = pick(vec![card(1, 0x10de), card(2, 0x1002)], &[(1, Unusable), (2, Discrete)]);
+        let failed = pick(
+            vec![card(1, 0x10de), card(2, 0x1002)],
+            &[(1, Unusable), (2, Discrete)],
+        );
         assert_eq!((failed.gpu.as_str(), failed.vendor), ("Card 2", 0x1002));
         // Only integrated GPUs work: the first usable one.
-        let uma = pick(vec![card(1, 0x10de), card(2, 0x8086), card(3, 0x1002)], &[(1, Unusable), (2, Integrated), (3, Integrated)]);
+        let uma = pick(
+            vec![card(1, 0x10de), card(2, 0x8086), card(3, 0x1002)],
+            &[(1, Unusable), (2, Integrated), (3, Integrated)],
+        );
         assert_eq!(uma.gpu, "Card 2");
         // DXGI's order decides between discrete GPUs, and probing stops there.
         let mut probed = Vec::new();
@@ -803,8 +857,14 @@ mod tests {
         );
         assert_eq!((first.gpu.as_str(), probed), ("Card 1", vec![1]));
         // Nothing usable: the first card is still named, marked unusable.
-        let none = pick(vec![card(1, 0x10de), card(2, 0x8086)], &[(1, Unusable), (2, Unusable)]);
-        assert_eq!((none.gpu.as_str(), none.luid, none.host_usable), ("Card 1", Some((1, 0)), false));
+        let none = pick(
+            vec![card(1, 0x10de), card(2, 0x8086)],
+            &[(1, Unusable), (2, Unusable)],
+        );
+        assert_eq!(
+            (none.gpu.as_str(), none.luid, none.host_usable),
+            ("Card 1", Some((1, 0)), false)
+        );
         for usable in [&hybrid, &failed, &uma, &first] {
             assert!(usable.host_usable, "{}", usable.gpu);
         }
@@ -823,18 +883,32 @@ mod tests {
             ..Facts::default()
         };
         // The fallback's own device could pass; it is not asked.
-        let fallback = host_tier(&facts(false), |_| panic!("DXR query on an unusable fallback adapter"));
-        assert_eq!(fallback, TierQuery::Failed { stage: Stage::Device, hresult: 0x887A_0004_u32 as i32 });
+        let fallback = host_tier(&facts(false), |_| {
+            panic!("DXR query on an unusable fallback adapter")
+        });
+        assert_eq!(
+            fallback,
+            TierQuery::Failed {
+                stage: Stage::Device,
+                hresult: 0x887A_0004_u32 as i32
+            }
+        );
         let dxr = classify(RtMode::Hardware, fallback, &Drs::NotApplicable);
         assert_eq!((dxr.kind, dxr.tier), (DxrKind::QueryFailed, None));
         // A default (unknown) card fails closed the same way.
-        assert_eq!(host_tier(&Facts::default(), |_| TierQuery::Tier(11)), fallback);
+        assert_eq!(
+            host_tier(&Facts::default(), |_| TierQuery::Tier(11)),
+            fallback
+        );
         // The selected usable card is queried by its own LUID.
         let usable = host_tier(&facts(true), |luid| {
             assert_eq!(luid, Some((1, 0)));
             TierQuery::Tier(11)
         });
-        assert_eq!(classify(RtMode::Hardware, usable, &Drs::NotApplicable).kind, DxrKind::Supported);
+        assert_eq!(
+            classify(RtMode::Hardware, usable, &Drs::NotApplicable).kind,
+            DxrKind::Supported
+        );
     }
 
     #[test]

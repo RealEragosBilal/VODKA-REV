@@ -1,12 +1,12 @@
-pub(crate) mod lease;
-pub(crate) mod instance;
-pub(crate) mod shortcut;
 mod desktop;
+pub(crate) mod instance;
+pub(crate) mod lease;
+pub(crate) mod shortcut;
 #[cfg(not(test))]
 pub(crate) use desktop::{check_desktop, prefer_software_webview};
 pub(crate) use desktop::{open, startup_error};
-pub(crate) mod checks;
 mod bus;
+pub(crate) mod checks;
 mod hardware;
 mod launch;
 pub(crate) use launch::RunningChild;
@@ -32,7 +32,11 @@ pub(crate) fn run_nvprofile_elevated(_: &Path, _: &Path) -> bool {
     false
 }
 pub(crate) fn ensure_nvprofile(_: &Path, _: &Path, _: &mut crate::process::Output) {}
-pub(crate) fn setup_preview(_: &str, _: bool, _: &crate::config::Config) -> anyhow::Result<serde_json::Value> {
+pub(crate) fn setup_preview(
+    _: &str,
+    _: bool,
+    _: &crate::config::Config,
+) -> anyhow::Result<serde_json::Value> {
     anyhow::bail!("Reviewed PC changes are available on Windows only")
 }
 pub(crate) fn setup_apply(

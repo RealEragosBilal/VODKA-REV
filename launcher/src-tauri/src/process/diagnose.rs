@@ -23,10 +23,12 @@ pub(super) fn latest_crash_record(text: &str, pid: u32, started: u64) -> Option<
 pub(super) fn crash_record(text: &str, pid: u32, started: u64) -> Option<String> {
     let record = latest_crash_record(text, pid, started)?;
     let last = child_records(text, pid, started).next()?;
-    Some(match last.lines().find(|line| crash_reporter_breakpoint(line)) {
-        Some(reporter) if last != record => format!("{record}\n{reporter}"),
-        _ => record.to_owned(),
-    })
+    Some(
+        match last.lines().find(|line| crash_reporter_breakpoint(line)) {
+            Some(reporter) if last != record => format!("{record}\n{reporter}"),
+            _ => record.to_owned(),
+        },
+    )
 }
 
 /// This child's records, newest first.
@@ -74,11 +76,19 @@ pub(super) const LOW_MEMORY: &str = if crate::platform::WRAPPED {
     "Something is using memory the game needs, so the game could not start. Check that Bottom-up ASLR and High-entropy ASLR are on in Windows Exploit protection, restart Windows, and try without mods."
 };
 
-pub(super) fn crash_evidence(report: &RunReport, root: &Path, data_dir: &Path) -> (String, FaultStack) {
+pub(super) fn crash_evidence(
+    report: &RunReport,
+    root: &Path,
+    data_dir: &Path,
+) -> (String, FaultStack) {
     let diagnostics = &report.diagnostics;
     let mut tail = diagnostics.fault.join("\n");
     let stack = &diagnostics.stack;
-    let reporter = |text: &str| text.lines().find(|line| crash_reporter_breakpoint(line)).map(str::to_owned);
+    let reporter = |text: &str| {
+        text.lines()
+            .find(|line| crash_reporter_breakpoint(line))
+            .map(str::to_owned)
+    };
     // Stderr wins. A truncated stack can only be completed by the same
     // child's record, with the same fault header and the same frame prefix.
     // That record also has the half of a fault and its crash reporter that
@@ -172,7 +182,12 @@ pub(super) fn diagnose_exit(
     // Use the same rule for the Play card and the launcher log, before
     // falling back to generic access violation or paging file advice.
     let message = match &crash {
-        Some(card) if matches!(card.id, "rtss-dlss-fg" | "gpu-wait" | "gpu-waited" | "watchdog" | "nvidia-driver") => {
+        Some(card)
+            if matches!(
+                card.id,
+                "rtss-dlss-fg" | "gpu-wait" | "gpu-waited" | "watchdog" | "nvidia-driver"
+            ) =>
+        {
             card.message()
         }
         // Keep the original diagnosis in launcher.log even when the UI offers recovery.
@@ -220,7 +235,8 @@ pub(super) fn last_unhandled(lower: &str) -> Option<(u32, Option<(&str, u64)>)> 
     let code = u32::from_str_radix(reported.strip_prefix("0x")?, 16).ok()?;
     let site = location.split_whitespace().next().and_then(|token| {
         let (module, offset) = token.rsplit_once("+0x")?;
-        if token.len() > 120 || module.is_empty() || !offset.bytes().all(|b| b.is_ascii_hexdigit()) {
+        if token.len() > 120 || module.is_empty() || !offset.bytes().all(|b| b.is_ascii_hexdigit())
+        {
             return None;
         }
         Some((module, u64::from_str_radix(offset, 16).ok()?))
@@ -245,7 +261,8 @@ pub(super) fn fault_site(lower: &str, code: u32) -> Option<(&str, u64)> {
 pub(super) fn primary_exception(exit: u32, lower: &str) -> Option<(u32, Option<(&str, u64)>)> {
     // A breakpoint that nothing reported may be any: the fault before it
     // explains only the crash reporter's.
-    let follows = exit == 0xC000_0409 || exit == BREAKPOINT && lower.lines().any(crash_reporter_breakpoint);
+    let follows =
+        exit == 0xC000_0409 || exit == BREAKPOINT && lower.lines().any(crash_reporter_breakpoint);
     if !follows {
         return None;
     }
@@ -291,7 +308,11 @@ pub(super) fn removal_continuation(header: &str, next: &str) -> Option<String> {
     // An enabled debug layer with no messages omits the suffix entirely.
     let text = match next.split_once("; ") {
         Some((text, suffix))
-            if suffix.starts_with("no debug layer messages") || suffix.starts_with("debug layer:") => text,
+            if suffix.starts_with("no debug layer messages")
+                || suffix.starts_with("debug layer:") =>
+        {
+            text
+        }
         Some(_) => return None,
         None => next,
     };
@@ -566,7 +587,9 @@ pub(super) fn cpp_specific_hint(lower: &str) -> Option<&'static str> {
 }
 
 fn guest_code(tail: &str) -> Option<i32> {
-    crate::platform::WRAPPED.then(|| reported_code(tail)).flatten()
+    crate::platform::WRAPPED
+        .then(|| reported_code(tail))
+        .flatten()
 }
 
 /// Whether the child ended with `full`. A Linux runner passes on only the
@@ -634,12 +657,24 @@ mod primary_tests {
 
     #[test]
     fn primary_exception_reads_only_the_last_unhandled_header() {
-        let av = "larp: unhandled exception 0xc0000005 at nvwgf2umx.dll+0x460be7 (read 0x444: unmapped)";
-        let tail = format!("{av}\n  rax 0x0\n  #0  nvwgf2umx.dll+0x460be7\n  title said: x\ncrash reporter: done");
-        assert_eq!(last_unhandled(&tail), Some((0xc000_0005, Some(("nvwgf2umx.dll", 0x460be7)))));
-        assert_eq!(primary_exception(0xc000_0409, &tail), Some((0xc000_0005, Some(("nvwgf2umx.dll", 0x460be7)))));
+        let av =
+            "larp: unhandled exception 0xc0000005 at nvwgf2umx.dll+0x460be7 (read 0x444: unmapped)";
+        let tail = format!(
+            "{av}\n  rax 0x0\n  #0  nvwgf2umx.dll+0x460be7\n  title said: x\ncrash reporter: done"
+        );
+        assert_eq!(
+            last_unhandled(&tail),
+            Some((0xc000_0005, Some(("nvwgf2umx.dll", 0x460be7))))
+        );
+        assert_eq!(
+            primary_exception(0xc000_0409, &tail),
+            Some((0xc000_0005, Some(("nvwgf2umx.dll", 0x460be7))))
+        );
         assert_eq!(fault_site(&tail, 0xc000_0409), None);
-        assert_eq!(fault_site(&tail, 0xc000_0005), Some(("nvwgf2umx.dll", 0x460be7)));
+        assert_eq!(
+            fault_site(&tail, 0xc000_0005),
+            Some(("nvwgf2umx.dll", 0x460be7))
+        );
         // Only a fail-fast exit defers to an exception of another code.
         assert_eq!(primary_exception(0xc000_0005, &tail), None);
         assert_eq!(primary_exception(101, &tail), None);
@@ -655,7 +690,10 @@ mod primary_tests {
         }
         // A site the header does not name stays unknown, the code does not.
         assert_eq!(
-            primary_exception(0xc000_0409, "unhandled exception 0xc0000005 at 0x7ff612340000"),
+            primary_exception(
+                0xc000_0409,
+                "unhandled exception 0xc0000005 at 0x7ff612340000"
+            ),
             Some((0xc000_0005, None))
         );
     }

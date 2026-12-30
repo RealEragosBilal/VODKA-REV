@@ -498,7 +498,11 @@ fn memory_field(value: &str) -> String {
         .map(|c| if c.is_control() { ' ' } else { c })
         .collect();
     let trimmed = cleaned.trim();
-    if trimmed.is_empty() { "unknown".into() } else { trimmed.into() }
+    if trimmed.is_empty() {
+        "unknown".into()
+    } else {
+        trimmed.into()
+    }
 }
 
 fn memory_lines(hw: &hardware::Hardware, scrub: Option<&Redactor>) -> Vec<String> {
@@ -506,7 +510,9 @@ fn memory_lines(hw: &hardware::Hardware, scrub: Option<&Redactor>) -> Vec<String
     if modules.is_empty() {
         return Vec::new();
     }
-    let total = modules.iter().fold(0u64, |total, m| total.saturating_add(m.capacity_bytes));
+    let total = modules
+        .iter()
+        .fold(0u64, |total, m| total.saturating_add(m.capacity_bytes));
     let gib = total as f64 / (1u64 << 30) as f64;
     let size = if (gib - gib.round()).abs() < 0.05 {
         format!("{gib:.0} GB")
@@ -520,7 +526,11 @@ fn memory_lines(hw: &hardware::Hardware, scrub: Option<&Redactor>) -> Vec<String
     } else {
         String::new()
     };
-    let unit = if modules.len() == 1 { "module" } else { "modules" };
+    let unit = if modules.len() == 1 {
+        "module"
+    } else {
+        "modules"
+    };
     let mut lines = vec![format!(
         "Memory: {size}, {} {unit}, {}{speed}",
         modules.len(),

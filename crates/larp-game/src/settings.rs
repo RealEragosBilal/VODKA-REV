@@ -26,7 +26,10 @@ pub enum Kind {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Target {
     /// A field of the title's settings block, at this offset.
-    Field { at: usize, kind: Kind },
+    Field {
+        at: usize,
+        kind: Kind,
+    },
     /// The render size while an upscaler of ours answers the title's, as
     /// a part of the output size (`apps/larp` `fsr_render_size`).
     UpscalerScale,
@@ -112,7 +115,10 @@ pub enum Target {
     /// A size, two u32 fields of the title's settings block: the width at
     /// `width_at`, the height at `height_at`. Its choices' values are
     /// [`size`]'s.
-    OutputSize { width_at: usize, height_at: usize },
+    OutputSize {
+        width_at: usize,
+        height_at: usize,
+    },
     /// How the presentation window is shown (`larp_gpu::ask_display_mode`):
     /// 0 windowed, 1 borderless fullscreen (default; Alt+Enter toggles).
     DisplayMode,
@@ -197,33 +203,152 @@ impl Target {
             Target::Controller(ControllerOption::VibrationStrength) => Some("10"),
             Target::Controller(ControllerOption::HapticsBoost) => Some("off"),
             Target::Controller(ControllerOption::Touchpad) => Some("map and swipes"),
-            Target::Controller(ControllerOption::TouchInvert | ControllerOption::MuteButton | ControllerOption::WantedStars | ControllerOption::SwipeHoldUp | ControllerOption::SwipeHoldDown | ControllerOption::SwipeHoldLeft | ControllerOption::SwipeHoldRight | ControllerOption::AlwaysOnStiffness) => Some("off"),
+            Target::Controller(
+                ControllerOption::TouchInvert
+                | ControllerOption::MuteButton
+                | ControllerOption::WantedStars
+                | ControllerOption::SwipeHoldUp
+                | ControllerOption::SwipeHoldDown
+                | ControllerOption::SwipeHoldLeft
+                | ControllerOption::SwipeHoldRight
+                | ControllerOption::AlwaysOnStiffness,
+            ) => Some("off"),
             Target::Controller(ControllerOption::TouchSpeed) => Some("5"),
-            Target::Controller(ControllerOption::SpeakerVolume | ControllerOption::TriggerStrength) => Some("10"),
+            Target::Controller(
+                ControllerOption::SpeakerVolume | ControllerOption::TriggerStrength,
+            ) => Some("10"),
             Target::Controller(ControllerOption::LightBarColor) => Some("controller's own"),
-            Target::Controller(ControllerOption::JasonLightBar | ControllerOption::LuciaLightBar) => Some("light bar color"),
-            Target::Controller(ControllerOption::AimTrigger | ControllerOption::ShootTrigger | ControllerOption::BrakeTrigger | ControllerOption::GasTrigger) => Some("match trigger strength"),
+            Target::Controller(
+                ControllerOption::JasonLightBar | ControllerOption::LuciaLightBar,
+            ) => Some("light bar color"),
+            Target::Controller(
+                ControllerOption::AimTrigger
+                | ControllerOption::ShootTrigger
+                | ControllerOption::BrakeTrigger
+                | ControllerOption::GasTrigger,
+            ) => Some("match trigger strength"),
             Target::Controller(ControllerOption::SwipeUp) => Some("d-pad up"),
             Target::Controller(ControllerOption::SwipeDown) => Some("d-pad down"),
             Target::Controller(ControllerOption::SwipeLeft) => Some("d-pad left"),
             Target::Controller(ControllerOption::SwipeRight) => Some("d-pad right"),
-            Target::Controller(ControllerOption::RemapCross | ControllerOption::RemapDriveCross | ControllerOption::RemapBoatCross | ControllerOption::RemapFlyCross | ControllerOption::RemapDroneCross) => Some("cross / A"),
-            Target::Controller(ControllerOption::RemapCircle | ControllerOption::RemapDriveCircle | ControllerOption::RemapBoatCircle | ControllerOption::RemapFlyCircle | ControllerOption::RemapDroneCircle) => Some("circle / B"),
-            Target::Controller(ControllerOption::RemapSquare | ControllerOption::RemapDriveSquare | ControllerOption::RemapBoatSquare | ControllerOption::RemapFlySquare | ControllerOption::RemapDroneSquare) => Some("square / X"),
-            Target::Controller(ControllerOption::RemapTriangle | ControllerOption::RemapDriveTriangle | ControllerOption::RemapBoatTriangle | ControllerOption::RemapFlyTriangle | ControllerOption::RemapDroneTriangle) => Some("triangle / Y"),
-            Target::Controller(ControllerOption::RemapL1 | ControllerOption::RemapDriveL1 | ControllerOption::RemapBoatL1 | ControllerOption::RemapFlyL1 | ControllerOption::RemapDroneL1) => Some("L1 / LB"),
-            Target::Controller(ControllerOption::RemapR1 | ControllerOption::RemapDriveR1 | ControllerOption::RemapBoatR1 | ControllerOption::RemapFlyR1 | ControllerOption::RemapDroneR1) => Some("R1 / RB"),
-            Target::Controller(ControllerOption::RemapL2 | ControllerOption::RemapDriveL2 | ControllerOption::RemapBoatL2 | ControllerOption::RemapFlyL2 | ControllerOption::RemapDroneL2) => Some("L2 / LT"),
-            Target::Controller(ControllerOption::RemapR2 | ControllerOption::RemapDriveR2 | ControllerOption::RemapBoatR2 | ControllerOption::RemapFlyR2 | ControllerOption::RemapDroneR2) => Some("R2 / RT"),
-            Target::Controller(ControllerOption::RemapL3 | ControllerOption::RemapDriveL3 | ControllerOption::RemapBoatL3 | ControllerOption::RemapFlyL3 | ControllerOption::RemapDroneL3) => Some("L3 / LS"),
-            Target::Controller(ControllerOption::RemapR3 | ControllerOption::RemapDriveR3 | ControllerOption::RemapBoatR3 | ControllerOption::RemapFlyR3 | ControllerOption::RemapDroneR3) => Some("R3 / RS"),
-            Target::Controller(ControllerOption::RemapUp | ControllerOption::RemapDriveUp | ControllerOption::RemapBoatUp | ControllerOption::RemapFlyUp | ControllerOption::RemapDroneUp) => Some("d-pad up"),
-            Target::Controller(ControllerOption::RemapDown | ControllerOption::RemapDriveDown | ControllerOption::RemapBoatDown | ControllerOption::RemapFlyDown | ControllerOption::RemapDroneDown) => Some("d-pad down"),
-            Target::Controller(ControllerOption::RemapLeft | ControllerOption::RemapDriveLeft | ControllerOption::RemapBoatLeft | ControllerOption::RemapFlyLeft | ControllerOption::RemapDroneLeft) => Some("d-pad left"),
-            Target::Controller(ControllerOption::RemapRight | ControllerOption::RemapDriveRight | ControllerOption::RemapBoatRight | ControllerOption::RemapFlyRight | ControllerOption::RemapDroneRight) => Some("d-pad right"),
-            Target::Controller(ControllerOption::RemapOptions | ControllerOption::RemapDriveOptions | ControllerOption::RemapBoatOptions | ControllerOption::RemapFlyOptions | ControllerOption::RemapDroneOptions) => Some("options / Menu"),
-            Target::Controller(ControllerOption::RemapTouchpad | ControllerOption::RemapDriveTouchpad | ControllerOption::RemapBoatTouchpad | ControllerOption::RemapFlyTouchpad | ControllerOption::RemapDroneTouchpad) => Some("touchpad click / View"),
-            Target::Controller(ControllerOption::LeftPaddle | ControllerOption::RightPaddle | ControllerOption::LeftFn | ControllerOption::RightFn) => Some("off"),
+            Target::Controller(
+                ControllerOption::RemapCross
+                | ControllerOption::RemapDriveCross
+                | ControllerOption::RemapBoatCross
+                | ControllerOption::RemapFlyCross
+                | ControllerOption::RemapDroneCross,
+            ) => Some("cross / A"),
+            Target::Controller(
+                ControllerOption::RemapCircle
+                | ControllerOption::RemapDriveCircle
+                | ControllerOption::RemapBoatCircle
+                | ControllerOption::RemapFlyCircle
+                | ControllerOption::RemapDroneCircle,
+            ) => Some("circle / B"),
+            Target::Controller(
+                ControllerOption::RemapSquare
+                | ControllerOption::RemapDriveSquare
+                | ControllerOption::RemapBoatSquare
+                | ControllerOption::RemapFlySquare
+                | ControllerOption::RemapDroneSquare,
+            ) => Some("square / X"),
+            Target::Controller(
+                ControllerOption::RemapTriangle
+                | ControllerOption::RemapDriveTriangle
+                | ControllerOption::RemapBoatTriangle
+                | ControllerOption::RemapFlyTriangle
+                | ControllerOption::RemapDroneTriangle,
+            ) => Some("triangle / Y"),
+            Target::Controller(
+                ControllerOption::RemapL1
+                | ControllerOption::RemapDriveL1
+                | ControllerOption::RemapBoatL1
+                | ControllerOption::RemapFlyL1
+                | ControllerOption::RemapDroneL1,
+            ) => Some("L1 / LB"),
+            Target::Controller(
+                ControllerOption::RemapR1
+                | ControllerOption::RemapDriveR1
+                | ControllerOption::RemapBoatR1
+                | ControllerOption::RemapFlyR1
+                | ControllerOption::RemapDroneR1,
+            ) => Some("R1 / RB"),
+            Target::Controller(
+                ControllerOption::RemapL2
+                | ControllerOption::RemapDriveL2
+                | ControllerOption::RemapBoatL2
+                | ControllerOption::RemapFlyL2
+                | ControllerOption::RemapDroneL2,
+            ) => Some("L2 / LT"),
+            Target::Controller(
+                ControllerOption::RemapR2
+                | ControllerOption::RemapDriveR2
+                | ControllerOption::RemapBoatR2
+                | ControllerOption::RemapFlyR2
+                | ControllerOption::RemapDroneR2,
+            ) => Some("R2 / RT"),
+            Target::Controller(
+                ControllerOption::RemapL3
+                | ControllerOption::RemapDriveL3
+                | ControllerOption::RemapBoatL3
+                | ControllerOption::RemapFlyL3
+                | ControllerOption::RemapDroneL3,
+            ) => Some("L3 / LS"),
+            Target::Controller(
+                ControllerOption::RemapR3
+                | ControllerOption::RemapDriveR3
+                | ControllerOption::RemapBoatR3
+                | ControllerOption::RemapFlyR3
+                | ControllerOption::RemapDroneR3,
+            ) => Some("R3 / RS"),
+            Target::Controller(
+                ControllerOption::RemapUp
+                | ControllerOption::RemapDriveUp
+                | ControllerOption::RemapBoatUp
+                | ControllerOption::RemapFlyUp
+                | ControllerOption::RemapDroneUp,
+            ) => Some("d-pad up"),
+            Target::Controller(
+                ControllerOption::RemapDown
+                | ControllerOption::RemapDriveDown
+                | ControllerOption::RemapBoatDown
+                | ControllerOption::RemapFlyDown
+                | ControllerOption::RemapDroneDown,
+            ) => Some("d-pad down"),
+            Target::Controller(
+                ControllerOption::RemapLeft
+                | ControllerOption::RemapDriveLeft
+                | ControllerOption::RemapBoatLeft
+                | ControllerOption::RemapFlyLeft
+                | ControllerOption::RemapDroneLeft,
+            ) => Some("d-pad left"),
+            Target::Controller(
+                ControllerOption::RemapRight
+                | ControllerOption::RemapDriveRight
+                | ControllerOption::RemapBoatRight
+                | ControllerOption::RemapFlyRight
+                | ControllerOption::RemapDroneRight,
+            ) => Some("d-pad right"),
+            Target::Controller(
+                ControllerOption::RemapOptions
+                | ControllerOption::RemapDriveOptions
+                | ControllerOption::RemapBoatOptions
+                | ControllerOption::RemapFlyOptions
+                | ControllerOption::RemapDroneOptions,
+            ) => Some("options / Menu"),
+            Target::Controller(
+                ControllerOption::RemapTouchpad
+                | ControllerOption::RemapDriveTouchpad
+                | ControllerOption::RemapBoatTouchpad
+                | ControllerOption::RemapFlyTouchpad
+                | ControllerOption::RemapDroneTouchpad,
+            ) => Some("touchpad click / View"),
+            Target::Controller(
+                ControllerOption::LeftPaddle
+                | ControllerOption::RightPaddle
+                | ControllerOption::LeftFn
+                | ControllerOption::RightFn,
+            ) => Some("off"),
             Target::ScreenEffect(_) | Target::Controller(_) => Some("on"),
             Target::DisplayMode => Some("borderless"),
             Target::Hdr => Some("off"),
@@ -679,10 +804,15 @@ impl Setting {
         } else {
             value
         };
-        self.choices.iter().position(|c| c.text.eq_ignore_ascii_case(value)).or_else(|| {
-            let number = value.parse::<f64>().ok()?;
-            self.choices.iter().position(|c| (c.value - number).abs() < 1e-4)
-        })
+        self.choices
+            .iter()
+            .position(|c| c.text.eq_ignore_ascii_case(value))
+            .or_else(|| {
+                let number = value.parse::<f64>().ok()?;
+                self.choices
+                    .iter()
+                    .position(|c| (c.value - number).abs() < 1e-4)
+            })
     }
 
     /// The launcher calls the profile-dependent upscaler default Auto.
@@ -737,8 +867,13 @@ const SWITCH: &[Choice] = &[c("off", 0.0), c("on", 1.0)];
 /// Haptics Boost's levels, times Vibration Strength: off is as on a PS5, max
 /// ten times that, as far as the controller goes without buzz or engine
 /// sound, and the others evenly between.
-pub const HAPTICS_BOOSTS: &[Choice] =
-    &[c("off", 1.0), c("low", 3.25), c("medium", 5.5), c("high", 7.75), c("max", 10.0)];
+pub const HAPTICS_BOOSTS: &[Choice] = &[
+    c("off", 1.0),
+    c("low", 3.25),
+    c("medium", 5.5),
+    c("high", 7.75),
+    c("max", 10.0),
+];
 
 /// What a controller button presses ([`ControllerOption::RemapCross`] and on):
 /// any of them, in this order, by its PlayStation and Xbox names.
@@ -763,34 +898,85 @@ const ANY_BUTTON: &[Choice] = &[
 
 /// The light bar colours a player can choose, in the menu's order.
 const LIGHT_BAR_COLORS: &[Choice] = &[
-    c("blue", 1.0), c("red", 2.0), c("amber", 3.0), c("magenta", 4.0), c("green", 5.0), c("purple", 6.0),
+    c("blue", 1.0),
+    c("red", 2.0),
+    c("amber", 3.0),
+    c("magenta", 4.0),
+    c("green", 5.0),
+    c("purple", 6.0),
     c("white", 7.0),
 ];
 
 /// The pad buttons a back button can press.
 const PAD_BUTTONS: &[Choice] = &[
-    c("off", 0.0), c("cross", 1.0), c("circle", 2.0), c("square", 3.0), c("triangle", 4.0), c("L1", 5.0),
-    c("R1", 6.0), c("L2", 7.0), c("R2", 8.0), c("L3", 9.0), c("R3", 10.0), c("d-pad up", 11.0),
-    c("d-pad down", 12.0), c("d-pad left", 13.0), c("d-pad right", 14.0), c("options", 15.0), c("touchpad click", 16.0),
+    c("off", 0.0),
+    c("cross", 1.0),
+    c("circle", 2.0),
+    c("square", 3.0),
+    c("triangle", 4.0),
+    c("L1", 5.0),
+    c("R1", 6.0),
+    c("L2", 7.0),
+    c("R2", 8.0),
+    c("L3", 9.0),
+    c("R3", 10.0),
+    c("d-pad up", 11.0),
+    c("d-pad down", 12.0),
+    c("d-pad left", 13.0),
+    c("d-pad right", 14.0),
+    c("options", 15.0),
+    c("touchpad click", 16.0),
 ];
 
 /// Always On Stiffness: off, then 1 (barely there) to 10 (the full 8 of 8).
 const STIFFNESS_LEVELS: &[Choice] = &[
-    c("off", 0.0), c("1", 1.0), c("2", 2.0), c("3", 3.0), c("4", 4.0), c("5", 5.0), c("6", 6.0), c("7", 7.0),
-    c("8", 8.0), c("9", 9.0), c("10", 10.0),
+    c("off", 0.0),
+    c("1", 1.0),
+    c("2", 2.0),
+    c("3", 3.0),
+    c("4", 4.0),
+    c("5", 5.0),
+    c("6", 6.0),
+    c("7", 7.0),
+    c("8", 8.0),
+    c("9", 9.0),
+    c("10", 10.0),
 ];
 
 /// Trigger Strength's levels, which each trigger's own strength shares: 10
 /// is as on PS5, 11 to 20 stronger, up to the controller's full at 20.
 const TRIGGER_LEVELS: &[Choice] = &[
-    c("off", 0.0), c("1", 1.0), c("2", 2.0), c("3", 3.0), c("4", 4.0), c("5", 5.0), c("6", 6.0), c("7", 7.0),
-    c("8", 8.0), c("9", 9.0), c("10", 10.0), c("11", 11.0), c("12", 12.0), c("13", 13.0), c("14", 14.0),
-    c("15", 15.0), c("16", 16.0), c("17", 17.0), c("18", 18.0), c("19", 19.0), c("20", 20.0),
+    c("off", 0.0),
+    c("1", 1.0),
+    c("2", 2.0),
+    c("3", 3.0),
+    c("4", 4.0),
+    c("5", 5.0),
+    c("6", 6.0),
+    c("7", 7.0),
+    c("8", 8.0),
+    c("9", 9.0),
+    c("10", 10.0),
+    c("11", 11.0),
+    c("12", 12.0),
+    c("13", 13.0),
+    c("14", 14.0),
+    c("15", 15.0),
+    c("16", 16.0),
+    c("17", 17.0),
+    c("18", 18.0),
+    c("19", 19.0),
+    c("20", 20.0),
 ];
 
 /// The title's quality levels (its enum table 0x146D70D18 also has
 /// Custom 4 and Special 5, which are not offered).
-const QUALITY: &[Choice] = &[c("low", 0.0), c("medium", 1.0), c("high", 2.0), c("ultra", 3.0)];
+const QUALITY: &[Choice] = &[
+    c("low", 0.0),
+    c("medium", 1.0),
+    c("high", 2.0),
+    c("ultra", 3.0),
+];
 const DRAW_SCALE: &[Choice] = &[
     c("20%", 0.20),
     c("30%", 0.30),
@@ -902,7 +1088,16 @@ const fn untested(
     choices: &'static [Choice],
     when: When,
 ) -> Setting {
-    Setting { key, page: Page::Untested, label, about, target: field(at, kind), choices, when, env: None }
+    Setting {
+        key,
+        page: Page::Untested,
+        label,
+        about,
+        target: field(at, kind),
+        choices,
+        when,
+        env: None,
+    }
 }
 
 /// Every option: those of the file and the menu in their order there, and
@@ -929,7 +1124,10 @@ pub const SETTINGS: &[Setting] = &[
         // `apps/larp` starts `larp-ultrawide`'s any-resolution
         // patches for them, which put the size in the list and give the
         // camera, the UI and the render pools its aspect.
-        target: Target::OutputSize { width_at: 0x654, height_at: 0x658 },
+        target: Target::OutputSize {
+            width_at: 0x654,
+            height_at: 0x658,
+        },
         choices: &[
             c("5120x2160", size(5120, 2160)),
             c("5120x1440", size(5120, 1440)),
@@ -956,7 +1154,9 @@ pub const SETTINGS: &[Setting] = &[
             c("1280x800", size(1280, 800)),
             c("1280x720", size(1280, 720)),
         ],
-        when: When::Start("the title makes its window and back buffers at this size once, at start"),
+        when: When::Start(
+            "the title makes its window and back buffers at this size once, at start",
+        ),
         env: Some("LARP_RESOLUTION"),
     },
     Setting {
@@ -1045,7 +1245,13 @@ pub const SETTINGS: &[Setting] = &[
         // target interval and the game timer's least step from it at
         // every apply.
         target: field(0x660, Kind::U32),
-        choices: &[c("20", 20.0), c("30", 30.0), c("40", 40.0), c("60", 60.0), c("120", 120.0)],
+        choices: &[
+            c("20", 20.0),
+            c("30", 30.0),
+            c("40", 40.0),
+            c("60", 60.0),
+            c("120", 120.0),
+        ],
         when: When::Now,
         env: Some("LARP_FRAME_RATE"),
     },
@@ -1154,7 +1360,12 @@ pub const SETTINGS: &[Setting] = &[
         label: "Neural Rendering resolution",
         about: "Sets the model resolution. Lower settings reduce GPU work and fine detail. The display resolution stays the same.",
         target: Target::NeuralRenderingScale,
-        choices: &[c("100%", 1.0), c("75%", 0.75), c("50%", 0.5), c("25%", 0.25)],
+        choices: &[
+            c("100%", 1.0),
+            c("75%", 0.75),
+            c("50%", 0.5),
+            c("25%", 0.25),
+        ],
         when: When::Now,
         env: None,
     },
@@ -1184,7 +1395,13 @@ pub const SETTINGS: &[Setting] = &[
         label: "Neural Rendering strength",
         about: "Blends the neural picture with the game's own picture in linear light. Lower values keep more of the original lighting.",
         target: Target::NeuralRenderingStrength,
-        choices: &[c("100%", 1.0), c("80%", 0.8), c("60%", 0.6), c("40%", 0.4), c("20%", 0.2)],
+        choices: &[
+            c("100%", 1.0),
+            c("80%", 0.8),
+            c("60%", 0.6),
+            c("40%", 0.4),
+            c("20%", 0.2),
+        ],
         when: When::Now,
         env: None,
     },
@@ -1194,7 +1411,13 @@ pub const SETTINGS: &[Setting] = &[
         label: "Neural Rendering detail",
         about: "Fine surface detail and micro-contrast added by DLSS 5. Lower values reduce sharpening without lowering resolution.",
         target: Target::NeuralRenderingDetail,
-        choices: &[c("100%", 1.0), c("75%", 0.75), c("50%", 0.5), c("25%", 0.25), c("0%", 0.0)],
+        choices: &[
+            c("100%", 1.0),
+            c("75%", 0.75),
+            c("50%", 0.5),
+            c("25%", 0.25),
+            c("0%", 0.0),
+        ],
         when: When::Now,
         env: None,
     },
@@ -1204,7 +1427,13 @@ pub const SETTINGS: &[Setting] = &[
         label: "Neural Rendering local tone",
         about: "Local contrast and tone mapping strength applied by DLSS 5 (default 0%). Updates live without recreating the model.",
         target: Target::NeuralRenderingLocalTone,
-        choices: &[c("0%", 0.0), c("25%", 0.25), c("50%", 0.5), c("75%", 0.75), c("100%", 1.0)],
+        choices: &[
+            c("0%", 0.0),
+            c("25%", 0.25),
+            c("50%", 0.5),
+            c("75%", 0.75),
+            c("100%", 1.0),
+        ],
         when: When::Now,
         env: None,
     },
@@ -1214,7 +1443,14 @@ pub const SETTINGS: &[Setting] = &[
         label: "Neural Rendering skin detail",
         about: "Detail strength on character skin: Auto follows the model default, or set 0% to 100% live without recreating the model.",
         target: Target::NeuralRenderingSkinDetail,
-        choices: &[c("auto", -1.0), c("0%", 0.0), c("25%", 0.25), c("50%", 0.5), c("75%", 0.75), c("100%", 1.0)],
+        choices: &[
+            c("auto", -1.0),
+            c("0%", 0.0),
+            c("25%", 0.25),
+            c("50%", 0.5),
+            c("75%", 0.75),
+            c("100%", 1.0),
+        ],
         when: When::Now,
         env: None,
     },
@@ -1284,7 +1520,14 @@ pub const SETTINGS: &[Setting] = &[
         label: "Frame Warp reach",
         about: "Degrees Frame Warp may turn a frame (less in 3rd person, vehicles, low FPS). Above 1.9 leaves NGX's cleanest kernel: more edge smear.",
         target: Target::FrameWarpReach,
-        choices: &[c("1.0", 1.0), c("1.5", 1.5), c("1.9", 1.9), c("2.5", 2.5), c("3.0", 3.0), c("4.0", 4.0)],
+        choices: &[
+            c("1.0", 1.0),
+            c("1.5", 1.5),
+            c("1.9", 1.9),
+            c("2.5", 2.5),
+            c("3.0", 3.0),
+            c("4.0", 4.0),
+        ],
         when: When::Now,
         env: Some("LARP_FRAME_WARP_MAX_DEG"),
     },
@@ -1294,7 +1537,11 @@ pub const SETTINGS: &[Setting] = &[
         label: "Texture detail",
         about: "Streamed textures one or two levels coarser than the title asks for, at every distance: each level down takes about three quarters off the nearest textures' memory on the card. For a card whose memory fills (the VRAM row of the performance overlay).",
         target: Target::TextureDetail,
-        choices: &[c("full", 0.0), c("1 level down", 1.0), c("2 levels down", 2.0)],
+        choices: &[
+            c("full", 0.0),
+            c("1 level down", 1.0),
+            c("2 levels down", 2.0),
+        ],
         when: When::Now,
         env: Some("LARP_TEXTURE_DETAIL"),
     },
@@ -1355,11 +1602,9 @@ pub const SETTINGS: &[Setting] = &[
         about: "Base horizontal field of view at 16:9. Zoom still works.",
         target: Target::FirstPersonFov,
         choices: numbers![
-            70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
-            80, 81, 82, 83, 84, 85, 86, 87, 88, 89,
-            90, 91, 92, 93, 94, 95, 96, 97, 98, 99,
-            100, 101, 102, 103, 104, 105, 106, 107, 108, 109,
-            110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120,
+            70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91,
+            92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110,
+            111, 112, 113, 114, 115, 116, 117, 118, 119, 120,
         ],
         when: When::Now,
         env: None,
@@ -1497,7 +1742,14 @@ pub const SETTINGS: &[Setting] = &[
         // advancedGraphics.motionBlurLimit: read every frame by
         // frame_settings_apply_motion_blur.
         target: field(0x570, Kind::F32),
-        choices: &[c("4", 4.0), c("8", 8.0), c("12", 12.0), c("16", 16.0), c("24", 24.0), c("32", 32.0)],
+        choices: &[
+            c("4", 4.0),
+            c("8", 8.0),
+            c("12", 12.0),
+            c("16", 16.0),
+            c("24", 24.0),
+            c("32", 32.0),
+        ],
         when: When::Now,
         env: None,
     },
@@ -1507,7 +1759,14 @@ pub const SETTINGS: &[Setting] = &[
         label: "Motion blur scale",
         about: "Strength of the motion blur, a factor on its length (the title's default is 1).",
         target: field(0x574, Kind::F32),
-        choices: &[c("0.25", 0.25), c("0.5", 0.5), c("0.75", 0.75), c("1", 1.0), c("1.5", 1.5), c("2", 2.0)],
+        choices: &[
+            c("0.25", 0.25),
+            c("0.5", 0.5),
+            c("0.75", 0.75),
+            c("1", 1.0),
+            c("1.5", 1.5),
+            c("2", 2.0),
+        ],
         when: When::Now,
         env: None,
     },
@@ -1521,11 +1780,37 @@ pub const SETTINGS: &[Setting] = &[
         // settings manager's, at every apply that changes it.
         target: field(0x490, Kind::U32),
         choices: &[
-            c("0", 0.0), c("1", 1.0), c("2", 2.0), c("3", 3.0), c("4", 4.0), c("5", 5.0), c("6", 6.0), c("7", 7.0),
-            c("8", 8.0), c("9", 9.0), c("10", 10.0), c("11", 11.0), c("12", 12.0), c("13", 13.0), c("14", 14.0),
-            c("15", 15.0), c("16", 16.0), c("17", 17.0), c("18", 18.0), c("19", 19.0), c("20", 20.0), c("21", 21.0),
-            c("22", 22.0), c("23", 23.0), c("24", 24.0), c("25", 25.0), c("26", 26.0), c("27", 27.0), c("28", 28.0),
-            c("29", 29.0), c("30", 30.0),
+            c("0", 0.0),
+            c("1", 1.0),
+            c("2", 2.0),
+            c("3", 3.0),
+            c("4", 4.0),
+            c("5", 5.0),
+            c("6", 6.0),
+            c("7", 7.0),
+            c("8", 8.0),
+            c("9", 9.0),
+            c("10", 10.0),
+            c("11", 11.0),
+            c("12", 12.0),
+            c("13", 13.0),
+            c("14", 14.0),
+            c("15", 15.0),
+            c("16", 16.0),
+            c("17", 17.0),
+            c("18", 18.0),
+            c("19", 19.0),
+            c("20", 20.0),
+            c("21", 21.0),
+            c("22", 22.0),
+            c("23", 23.0),
+            c("24", 24.0),
+            c("25", 25.0),
+            c("26", 26.0),
+            c("27", 27.0),
+            c("28", 28.0),
+            c("29", 29.0),
+            c("30", 30.0),
         ],
         when: When::Now,
         env: None,
@@ -1557,7 +1842,13 @@ pub const SETTINGS: &[Setting] = &[
         label: "Settings menu key",
         about: "Open or close settings. Reset to restore F10.",
         target: Target::PanelKey("f10"),
-        choices: &[PANEL_KEYS[0], PANEL_KEYS[1], PANEL_KEYS[2], PANEL_KEYS[3], c("f10", 121.0)],
+        choices: &[
+            PANEL_KEYS[0],
+            PANEL_KEYS[1],
+            PANEL_KEYS[2],
+            PANEL_KEYS[3],
+            c("f10", 121.0),
+        ],
         when: When::Now,
         env: None,
     },
@@ -1611,9 +1902,6 @@ pub const SETTINGS: &[Setting] = &[
         when: When::Now,
         env: None,
     },
-
-
-
     Setting {
         key: "left_stick_sensitivity",
         page: Page::Picture,
@@ -1654,91 +1942,918 @@ pub const SETTINGS: &[Setting] = &[
         when: When::Now,
         env: None,
     },
-    untested("desired_fps", "Desired frame rate", "A frame rate the title keeps beside the cap; no reader of it was found.", 0x49c, Kind::U32, &[c("30", 30.0), c("40", 40.0), c("60", 60.0)], When::Now),
-    untested("directional_shadow_quality", "Sun shadow quality", "Quality of the sun's shadows.", 0x4a0, Kind::I32, QUALITY, When::Reset),
-    untested("global_illumination_quality", "Global illumination quality", "Quality of the global illumination.", 0x4a8, Kind::I32, QUALITY, When::Reset),
-    untested("graphics_quality_preset", "Graphics quality preset", "The title's graphics preset number; no reader of it was found.", 0x4ac, Kind::F32, &[c("0", 0.0), c("1", 1.0), c("2", 2.0), c("3", 3.0)], When::Now),
-    untested("lighting_quality", "Lighting quality", "Quality of the lighting.", 0x4b4, Kind::I32, QUALITY, When::Now),
-    untested("local_shadow_quality", "Local shadow quality", "Quality of the shadows of local lights.", 0x4b8, Kind::I32, QUALITY, When::Reset),
-    untested("mirror_quality", "Mirror quality", "Quality of mirror reflections.", 0x4bc, Kind::I32, QUALITY, When::Reset),
-    untested("particle_quality", "Particle quality", "Quality of particles.", 0x4c0, Kind::I32, QUALITY, When::Now),
-    untested("reflection_quality", "Reflection quality", "Quality of reflections.", 0x4c4, Kind::I32, QUALITY, When::Start("a crash was reported after changing reflections during play")),
-    untested("subsurface_scatter_quality", "Subsurface scattering", "Quality of subsurface scattering (skin and the like).", 0x4c8, Kind::I32, QUALITY, When::Reset),
-    untested("tessellation", "Tessellation", "Tessellation level.", 0x4d0, Kind::I32, QUALITY, When::Now),
-    untested("texture_quality", "Texture quality", "Texture quality; no reader of it was found.", 0x4d4, Kind::I32, QUALITY, When::Now),
-    untested("volumetrics_quality", "Volumetrics quality", "Quality of volumetric effects (fog, light shafts).", 0x4d8, Kind::I32, QUALITY, When::Now),
-    untested("water_quality", "Water quality", "Quality of water.", 0x4dc, Kind::I32, QUALITY, When::Now),
-    untested("async_compute_enabled", "Asynchronous compute", "Lets the title run work on its asynchronous compute queue.", 0x4f0, Kind::Bool, SWITCH, When::Now),
-    untested("alpha_transmission", "Light through thin surfaces", "Quality of light through thin surfaces (leaves, cloth).", 0x4f4, Kind::I32, QUALITY, When::Now),
-    untested("bvh_quality", "Ray-tracing structure quality", "Quality of the ray-tracing structures.", 0x4f8, Kind::I32, QUALITY, When::Now),
-    untested("damage_models_enabled", "Damage models", "Damage models of vehicles and objects.", 0x4fc, Kind::Bool, SWITCH, When::Now),
-    untested("decal_quality", "Decal quality", "Quality of decals.", 0x500, Kind::I32, QUALITY, When::Now),
-    untested("decoration_resolution_shift", "Decoration texture shift", "Resolution of decoration textures, as a power-of-two shift down.", 0x504, Kind::I32, &[c("0", 0.0), c("1", 1.0), c("2", 2.0), c("3", 3.0)], When::Reset),
-    untested("deepsurface_quality", "Deep surface quality", "Quality of deep surfaces (snow, mud, sand that deforms).", 0x508, Kind::I32, QUALITY, When::Reset),
-    untested("directional_screen_space_shadow_quality", "Sun screen-space shadows", "Quality of the sun's screen-space shadows.", 0x50c, Kind::F32, &[c("0", 0.0), c("1", 1.0), c("2", 2.0), c("3", 3.0)], When::Now),
-    untested("fur_display_quality", "Fur display quality", "Quality of fur.", 0x514, Kind::I32, QUALITY, When::Now),
-    untested("grass_lod", "Grass detail distance", "Distance scale of grass detail.", 0x518, Kind::F32, &[c("0.25", 0.25), c("0.5", 0.5), c("0.75", 0.75), c("1", 1.0), c("1.5", 1.5), c("2", 2.0), c("4", 4.0)], When::Now),
-    untested("hair_gpu_memory_budget", "Hair memory budget", "Memory budget of hair on the card.", 0x51c, Kind::I32, QUALITY, When::Now),
-    untested("hair_simulation_quality", "Hair simulation quality", "Quality of the hair simulation.", 0x520, Kind::I32, QUALITY, When::Now),
-    untested("lod_scale", "Object detail distance", "Distance scale of object detail.", 0x524, Kind::F32, &[c("0.25", 0.25), c("0.5", 0.5), c("0.75", 0.75), c("1", 1.0), c("1.5", 1.5), c("2", 2.0), c("4", 4.0)], When::Now),
-    untested("tex_lod_scale_global", "Texture distance, all", "Texture detail distance scale, all textures.", 0x528, Kind::F32, &[c("0.25", 0.25), c("0.5", 0.5), c("0.75", 0.75), c("1", 1.0), c("1.5", 1.5), c("2", 2.0), c("4", 4.0)], When::Now),
-    untested("tex_lod_scale_mat_high", "Texture distance, high mat.", "Texture detail distance scale, high-detail materials.", 0x52c, Kind::F32, &[c("0.0625", 0.0625), c("0.125", 0.125), c("0.1875", 0.1875), c("0.25", 0.25), c("0.375", 0.375), c("0.5", 0.5), c("1", 1.0)], When::Now),
-    untested("tex_lod_scale_mat_med", "Texture distance, medium mat.", "Texture detail distance scale, medium-detail materials.", 0x530, Kind::F32, &[c("0.125", 0.125), c("0.25", 0.25), c("0.375", 0.375), c("0.5", 0.5), c("0.75", 0.75), c("1", 1.0), c("2", 2.0)], When::Now),
-    untested("tex_lod_scale_mat_low", "Texture distance, low mat.", "Texture detail distance scale, low-detail materials.", 0x534, Kind::F32, &[c("0.25", 0.25), c("0.5", 0.5), c("0.75", 0.75), c("1", 1.0), c("1.5", 1.5), c("2", 2.0), c("4", 4.0)], When::Now),
-    untested("tex_lod_scale_buildings", "Texture distance, buildings", "Texture detail distance scale, buildings.", 0x538, Kind::F32, &[c("0.25", 0.25), c("0.5", 0.5), c("0.75", 0.75), c("1", 1.0), c("1.5", 1.5), c("2", 2.0), c("4", 4.0)], When::Now),
-    untested("tex_lod_scale_objects", "Texture distance, objects", "Texture detail distance scale, objects.", 0x53c, Kind::F32, &[c("0.25", 0.25), c("0.5", 0.5), c("0.75", 0.75), c("1", 1.0), c("1.5", 1.5), c("2", 2.0), c("4", 4.0)], When::Now),
-    untested("tex_lod_scale_hd", "Texture distance, HD models", "Texture detail distance scale, high-detail models.", 0x540, Kind::F32, &[c("0.25", 0.25), c("0.5", 0.5), c("0.75", 0.75), c("1", 1.0), c("1.5", 1.5), c("2", 2.0), c("4", 4.0)], When::Now),
-    untested("tex_lod_scale_orphan_hd", "Texture distance, lone HD", "Texture detail distance scale, high-detail models without a parent.", 0x544, Kind::F32, &[c("0.25", 0.25), c("0.5", 0.5), c("0.75", 0.75), c("1", 1.0), c("1.5", 1.5), c("2", 2.0), c("4", 4.0)], When::Now),
-    untested("tex_lod_scale_lod", "Texture distance, distant", "Texture detail distance scale, distant models.", 0x548, Kind::F32, &[c("0.5", 0.5), c("1", 1.0), c("1.5", 1.5), c("2", 2.0), c("3", 3.0), c("4", 4.0), c("8", 8.0)], When::Now),
-    untested("tex_lod_scale_slod1", "Texture distance, far 1", "Texture detail distance scale, far models, level 1.", 0x54c, Kind::F32, &[c("1", 1.0), c("2", 2.0), c("3", 3.0), c("4", 4.0), c("6", 6.0), c("8", 8.0), c("16", 16.0)], When::Now),
-    untested("tex_lod_scale_slod2", "Texture distance, far 2", "Texture detail distance scale, far models, level 2.", 0x550, Kind::F32, &[c("2", 2.0), c("4", 4.0), c("6", 6.0), c("8", 8.0), c("12", 12.0), c("16", 16.0), c("32", 32.0)], When::Now),
-    untested("tex_lod_scale_slod3", "Texture distance, far 3", "Texture detail distance scale, far models, level 3.", 0x554, Kind::F32, &[c("4", 4.0), c("8", 8.0), c("12", 12.0), c("16", 16.0), c("24", 24.0), c("32", 32.0), c("64", 64.0)], When::Now),
-    untested("tex_lod_scale_slod4", "Texture distance, far 4", "Texture detail distance scale, far models, level 4.", 0x558, Kind::F32, &[c("8", 8.0), c("16", 16.0), c("24", 24.0), c("32", 32.0), c("48", 48.0), c("64", 64.0), c("128", 128.0)], When::Now),
-    untested("small_cull_threshold", "Small object cull size", "Size under which small objects are not drawn.", 0x55c, Kind::F32, &[c("0", 0.0), c("0.5", 0.5), c("1", 1.0), c("2", 2.0), c("4", 4.0)], When::Now),
-    untested("max_tex_upgrades_per_frame", "Texture upgrades a frame", "Texture detail upgrades the streamer makes a frame at most.", 0x560, Kind::I32, &[c("1", 1.0), c("2", 2.0), c("5", 5.0), c("10", 10.0), c("20", 20.0), c("40", 40.0)], When::Now),
-    untested("texture_streaming_quality", "Texture streaming quality", "Quality of texture streaming.", 0x564, Kind::I32, QUALITY, When::Now),
-    untested("lens_flares_screen_res_div_exponent", "Lens flare resolution shift", "Resolution of lens flares, as a power-of-two division of the screen.", 0x568, Kind::I32, &[c("0", 0.0), c("1", 1.0), c("2", 2.0), c("3", 3.0), c("4", 4.0)], When::Now),
-    untested("ped_max_texture_quality", "People texture limit", "Highest texture quality of people.", 0x57c, Kind::I32, QUALITY, When::Now),
-    untested("ped_prop_max_texture_quality", "People props texture limit", "Highest texture quality of people's props.", 0x580, Kind::I32, QUALITY, When::Now),
-    untested("pom_quality", "Parallax occlusion quality", "Quality of parallax occlusion mapping.", 0x584, Kind::I32, QUALITY, When::Now),
-    untested("rt_directional_shadows", "Ray-traced sun shadows", "Ray-traced shadows of the sun.", 0x588, Kind::I32, QUALITY, When::Now),
+    untested(
+        "desired_fps",
+        "Desired frame rate",
+        "A frame rate the title keeps beside the cap; no reader of it was found.",
+        0x49c,
+        Kind::U32,
+        &[c("30", 30.0), c("40", 40.0), c("60", 60.0)],
+        When::Now,
+    ),
+    untested(
+        "directional_shadow_quality",
+        "Sun shadow quality",
+        "Quality of the sun's shadows.",
+        0x4a0,
+        Kind::I32,
+        QUALITY,
+        When::Reset,
+    ),
+    untested(
+        "global_illumination_quality",
+        "Global illumination quality",
+        "Quality of the global illumination.",
+        0x4a8,
+        Kind::I32,
+        QUALITY,
+        When::Reset,
+    ),
+    untested(
+        "graphics_quality_preset",
+        "Graphics quality preset",
+        "The title's graphics preset number; no reader of it was found.",
+        0x4ac,
+        Kind::F32,
+        &[c("0", 0.0), c("1", 1.0), c("2", 2.0), c("3", 3.0)],
+        When::Now,
+    ),
+    untested(
+        "lighting_quality",
+        "Lighting quality",
+        "Quality of the lighting.",
+        0x4b4,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "local_shadow_quality",
+        "Local shadow quality",
+        "Quality of the shadows of local lights.",
+        0x4b8,
+        Kind::I32,
+        QUALITY,
+        When::Reset,
+    ),
+    untested(
+        "mirror_quality",
+        "Mirror quality",
+        "Quality of mirror reflections.",
+        0x4bc,
+        Kind::I32,
+        QUALITY,
+        When::Reset,
+    ),
+    untested(
+        "particle_quality",
+        "Particle quality",
+        "Quality of particles.",
+        0x4c0,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "reflection_quality",
+        "Reflection quality",
+        "Quality of reflections.",
+        0x4c4,
+        Kind::I32,
+        QUALITY,
+        When::Start("a crash was reported after changing reflections during play"),
+    ),
+    untested(
+        "subsurface_scatter_quality",
+        "Subsurface scattering",
+        "Quality of subsurface scattering (skin and the like).",
+        0x4c8,
+        Kind::I32,
+        QUALITY,
+        When::Reset,
+    ),
+    untested(
+        "tessellation",
+        "Tessellation",
+        "Tessellation level.",
+        0x4d0,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "texture_quality",
+        "Texture quality",
+        "Texture quality; no reader of it was found.",
+        0x4d4,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "volumetrics_quality",
+        "Volumetrics quality",
+        "Quality of volumetric effects (fog, light shafts).",
+        0x4d8,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "water_quality",
+        "Water quality",
+        "Quality of water.",
+        0x4dc,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "async_compute_enabled",
+        "Asynchronous compute",
+        "Lets the title run work on its asynchronous compute queue.",
+        0x4f0,
+        Kind::Bool,
+        SWITCH,
+        When::Now,
+    ),
+    untested(
+        "alpha_transmission",
+        "Light through thin surfaces",
+        "Quality of light through thin surfaces (leaves, cloth).",
+        0x4f4,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "bvh_quality",
+        "Ray-tracing structure quality",
+        "Quality of the ray-tracing structures.",
+        0x4f8,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "damage_models_enabled",
+        "Damage models",
+        "Damage models of vehicles and objects.",
+        0x4fc,
+        Kind::Bool,
+        SWITCH,
+        When::Now,
+    ),
+    untested(
+        "decal_quality",
+        "Decal quality",
+        "Quality of decals.",
+        0x500,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "decoration_resolution_shift",
+        "Decoration texture shift",
+        "Resolution of decoration textures, as a power-of-two shift down.",
+        0x504,
+        Kind::I32,
+        &[c("0", 0.0), c("1", 1.0), c("2", 2.0), c("3", 3.0)],
+        When::Reset,
+    ),
+    untested(
+        "deepsurface_quality",
+        "Deep surface quality",
+        "Quality of deep surfaces (snow, mud, sand that deforms).",
+        0x508,
+        Kind::I32,
+        QUALITY,
+        When::Reset,
+    ),
+    untested(
+        "directional_screen_space_shadow_quality",
+        "Sun screen-space shadows",
+        "Quality of the sun's screen-space shadows.",
+        0x50c,
+        Kind::F32,
+        &[c("0", 0.0), c("1", 1.0), c("2", 2.0), c("3", 3.0)],
+        When::Now,
+    ),
+    untested(
+        "fur_display_quality",
+        "Fur display quality",
+        "Quality of fur.",
+        0x514,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "grass_lod",
+        "Grass detail distance",
+        "Distance scale of grass detail.",
+        0x518,
+        Kind::F32,
+        &[
+            c("0.25", 0.25),
+            c("0.5", 0.5),
+            c("0.75", 0.75),
+            c("1", 1.0),
+            c("1.5", 1.5),
+            c("2", 2.0),
+            c("4", 4.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "hair_gpu_memory_budget",
+        "Hair memory budget",
+        "Memory budget of hair on the card.",
+        0x51c,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "hair_simulation_quality",
+        "Hair simulation quality",
+        "Quality of the hair simulation.",
+        0x520,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "lod_scale",
+        "Object detail distance",
+        "Distance scale of object detail.",
+        0x524,
+        Kind::F32,
+        &[
+            c("0.25", 0.25),
+            c("0.5", 0.5),
+            c("0.75", 0.75),
+            c("1", 1.0),
+            c("1.5", 1.5),
+            c("2", 2.0),
+            c("4", 4.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "tex_lod_scale_global",
+        "Texture distance, all",
+        "Texture detail distance scale, all textures.",
+        0x528,
+        Kind::F32,
+        &[
+            c("0.25", 0.25),
+            c("0.5", 0.5),
+            c("0.75", 0.75),
+            c("1", 1.0),
+            c("1.5", 1.5),
+            c("2", 2.0),
+            c("4", 4.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "tex_lod_scale_mat_high",
+        "Texture distance, high mat.",
+        "Texture detail distance scale, high-detail materials.",
+        0x52c,
+        Kind::F32,
+        &[
+            c("0.0625", 0.0625),
+            c("0.125", 0.125),
+            c("0.1875", 0.1875),
+            c("0.25", 0.25),
+            c("0.375", 0.375),
+            c("0.5", 0.5),
+            c("1", 1.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "tex_lod_scale_mat_med",
+        "Texture distance, medium mat.",
+        "Texture detail distance scale, medium-detail materials.",
+        0x530,
+        Kind::F32,
+        &[
+            c("0.125", 0.125),
+            c("0.25", 0.25),
+            c("0.375", 0.375),
+            c("0.5", 0.5),
+            c("0.75", 0.75),
+            c("1", 1.0),
+            c("2", 2.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "tex_lod_scale_mat_low",
+        "Texture distance, low mat.",
+        "Texture detail distance scale, low-detail materials.",
+        0x534,
+        Kind::F32,
+        &[
+            c("0.25", 0.25),
+            c("0.5", 0.5),
+            c("0.75", 0.75),
+            c("1", 1.0),
+            c("1.5", 1.5),
+            c("2", 2.0),
+            c("4", 4.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "tex_lod_scale_buildings",
+        "Texture distance, buildings",
+        "Texture detail distance scale, buildings.",
+        0x538,
+        Kind::F32,
+        &[
+            c("0.25", 0.25),
+            c("0.5", 0.5),
+            c("0.75", 0.75),
+            c("1", 1.0),
+            c("1.5", 1.5),
+            c("2", 2.0),
+            c("4", 4.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "tex_lod_scale_objects",
+        "Texture distance, objects",
+        "Texture detail distance scale, objects.",
+        0x53c,
+        Kind::F32,
+        &[
+            c("0.25", 0.25),
+            c("0.5", 0.5),
+            c("0.75", 0.75),
+            c("1", 1.0),
+            c("1.5", 1.5),
+            c("2", 2.0),
+            c("4", 4.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "tex_lod_scale_hd",
+        "Texture distance, HD models",
+        "Texture detail distance scale, high-detail models.",
+        0x540,
+        Kind::F32,
+        &[
+            c("0.25", 0.25),
+            c("0.5", 0.5),
+            c("0.75", 0.75),
+            c("1", 1.0),
+            c("1.5", 1.5),
+            c("2", 2.0),
+            c("4", 4.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "tex_lod_scale_orphan_hd",
+        "Texture distance, lone HD",
+        "Texture detail distance scale, high-detail models without a parent.",
+        0x544,
+        Kind::F32,
+        &[
+            c("0.25", 0.25),
+            c("0.5", 0.5),
+            c("0.75", 0.75),
+            c("1", 1.0),
+            c("1.5", 1.5),
+            c("2", 2.0),
+            c("4", 4.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "tex_lod_scale_lod",
+        "Texture distance, distant",
+        "Texture detail distance scale, distant models.",
+        0x548,
+        Kind::F32,
+        &[
+            c("0.5", 0.5),
+            c("1", 1.0),
+            c("1.5", 1.5),
+            c("2", 2.0),
+            c("3", 3.0),
+            c("4", 4.0),
+            c("8", 8.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "tex_lod_scale_slod1",
+        "Texture distance, far 1",
+        "Texture detail distance scale, far models, level 1.",
+        0x54c,
+        Kind::F32,
+        &[
+            c("1", 1.0),
+            c("2", 2.0),
+            c("3", 3.0),
+            c("4", 4.0),
+            c("6", 6.0),
+            c("8", 8.0),
+            c("16", 16.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "tex_lod_scale_slod2",
+        "Texture distance, far 2",
+        "Texture detail distance scale, far models, level 2.",
+        0x550,
+        Kind::F32,
+        &[
+            c("2", 2.0),
+            c("4", 4.0),
+            c("6", 6.0),
+            c("8", 8.0),
+            c("12", 12.0),
+            c("16", 16.0),
+            c("32", 32.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "tex_lod_scale_slod3",
+        "Texture distance, far 3",
+        "Texture detail distance scale, far models, level 3.",
+        0x554,
+        Kind::F32,
+        &[
+            c("4", 4.0),
+            c("8", 8.0),
+            c("12", 12.0),
+            c("16", 16.0),
+            c("24", 24.0),
+            c("32", 32.0),
+            c("64", 64.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "tex_lod_scale_slod4",
+        "Texture distance, far 4",
+        "Texture detail distance scale, far models, level 4.",
+        0x558,
+        Kind::F32,
+        &[
+            c("8", 8.0),
+            c("16", 16.0),
+            c("24", 24.0),
+            c("32", 32.0),
+            c("48", 48.0),
+            c("64", 64.0),
+            c("128", 128.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "small_cull_threshold",
+        "Small object cull size",
+        "Size under which small objects are not drawn.",
+        0x55c,
+        Kind::F32,
+        &[
+            c("0", 0.0),
+            c("0.5", 0.5),
+            c("1", 1.0),
+            c("2", 2.0),
+            c("4", 4.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "max_tex_upgrades_per_frame",
+        "Texture upgrades a frame",
+        "Texture detail upgrades the streamer makes a frame at most.",
+        0x560,
+        Kind::I32,
+        &[
+            c("1", 1.0),
+            c("2", 2.0),
+            c("5", 5.0),
+            c("10", 10.0),
+            c("20", 20.0),
+            c("40", 40.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "texture_streaming_quality",
+        "Texture streaming quality",
+        "Quality of texture streaming.",
+        0x564,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "lens_flares_screen_res_div_exponent",
+        "Lens flare resolution shift",
+        "Resolution of lens flares, as a power-of-two division of the screen.",
+        0x568,
+        Kind::I32,
+        &[
+            c("0", 0.0),
+            c("1", 1.0),
+            c("2", 2.0),
+            c("3", 3.0),
+            c("4", 4.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "ped_max_texture_quality",
+        "People texture limit",
+        "Highest texture quality of people.",
+        0x57c,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "ped_prop_max_texture_quality",
+        "People props texture limit",
+        "Highest texture quality of people's props.",
+        0x580,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "pom_quality",
+        "Parallax occlusion quality",
+        "Quality of parallax occlusion mapping.",
+        0x584,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "rt_directional_shadows",
+        "Ray-traced sun shadows",
+        "Ray-traced shadows of the sun.",
+        0x588,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
     // The scene these are traced in (0x84CEA58) is made once, at the start, with 33 instance lists above Low and
     // one at Low. The title reads the field again at any frame reset (0x5B28110), and between Low and the rest it
     // does not hold: turned up, the passes read past the one list (0x4EAB820); turned down, the bit lists shrink to
     // Low's size (0x5B28160) under a scene that still has more (0x3283045), and the heap breaks.
-    untested("rt_local_shadows", "Ray-traced local shadows", "Ray-traced shadows of local lights.", 0x58c, Kind::I32, QUALITY, When::Start("the title makes the scene they are traced in once, at start")),
-    untested("rt_lod_light_shadows", "Ray-traced distant lights", "Ray-traced shadows of distant lights.", 0x590, Kind::Bool, SWITCH, When::Now),
-    untested("rt_dynamic_shadows", "Ray-traced moving shadows", "Ray-traced shadows of moving objects.", 0x591, Kind::Bool, SWITCH, When::Now),
-    untested("shadow_alpha_shadow_quality", "See-through shadow quality", "Quality of shadows of see-through surfaces.", 0x59c, Kind::I32, QUALITY, When::Now),
-    untested("shadow_alpha_tinted_shadows", "Tinted see-through shadows", "Tinted shadows of see-through surfaces.", 0x5a0, Kind::Bool, SWITCH, When::Now),
-    untested("shadow_grass_shadows", "Grass shadows", "Quality of grass shadows.", 0x5a4, Kind::I32, QUALITY, When::Now),
-    untested("shadow_long_shadows", "Long shadows", "Long shadows.", 0x5a8, Kind::Bool, SWITCH, When::Now),
-    untested("shadow_particle_shadows", "Particle shadows", "Shadows of particles.", 0x5a9, Kind::Bool, SWITCH, When::Now),
-    untested("shadow_soft_shadows", "Soft shadows", "Soft shadows.", 0x5ac, Kind::I32, QUALITY, When::Reset),
-    untested("sharpen_intensity", "Sharpening strength (adv.)", "A second sharpening strength, of the advanced part; no reader of it was found.", 0x5b4, Kind::F32, &[c("0", 0.0), c("0.25", 0.25), c("0.5", 0.5), c("0.75", 0.75), c("1", 1.0), c("1.25", 1.25), c("1.5", 1.5), c("2", 2.0)], When::Now),
-    untested("ssro_sample_count", "Screen-space samples", "Samples of the screen-space reflection and occlusion.", 0x5b8, Kind::I32, &[c("1", 1.0), c("2", 2.0), c("4", 4.0), c("8", 8.0)], When::Now),
-    untested("transfer_queues_enabled", "Transfer queues", "Lets the title use its transfer queues.", 0x5c4, Kind::Bool, SWITCH, When::Now),
-    untested("tree_quality", "Tree quality", "Quality of trees.", 0x5c8, Kind::I32, QUALITY, When::Now),
-    untested("tree_tessellation_enabled", "Tree tessellation", "Tessellation of trees.", 0x5cc, Kind::Bool, SWITCH, When::Now),
-    untested("imposter_quality", "Imposter quality", "Quality of imposters (flat stand-ins for distant objects).", 0x5d0, Kind::I32, QUALITY, When::Now),
-    untested("vehicle_lod_bias", "Vehicle detail bias", "Detail bias of vehicles.", 0x5d4, Kind::F32, &[c("-1", -1.0), c("-0.5", -0.5), c("0", 0.0), c("0.5", 0.5), c("1", 1.0)], When::Now),
-    untested("vehicle_max_texture_quality", "Vehicle texture limit", "Highest texture quality of vehicles.", 0x5d8, Kind::I32, QUALITY, When::Now),
-    untested("vehicle_hd_count", "High-detail vehicles", "Vehicles in high detail at once.", 0x5dc, Kind::I32, &[c("0", 0.0), c("1", 1.0), c("2", 2.0), c("3", 3.0), c("4", 4.0), c("6", 6.0), c("8", 8.0)], When::Now),
-    untested("volumetrics_lighting_quality", "Volumetric lighting quality", "Quality of the lighting of volumetric effects.", 0x5e0, Kind::I32, QUALITY, When::Reset),
-    untested("volumetrics_raymarch_resolution_unclamped", "Volumetric full resolution", "Ray marching of volumetric effects at an unclamped resolution.", 0x5e8, Kind::Bool, SWITCH, When::Reset),
-    untested("water_lighting_quality", "Water lighting quality", "Quality of the lighting of water.", 0x5ec, Kind::I32, QUALITY, When::Reset),
-    untested("water_reflection_res_x", "Water reflection width", "Width of the water reflection.", 0x5f0, Kind::I32, &[c("256", 256.0), c("512", 512.0), c("1024", 1024.0), c("2048", 2048.0)], When::Now),
-    untested("water_reflection_res_y", "Water reflection height", "Height of the water reflection.", 0x5f4, Kind::I32, &[c("128", 128.0), c("256", 256.0), c("512", 512.0), c("1024", 1024.0)], When::Now),
-    untested("water_reflection_ssr", "Water screen-space reflection", "Screen-space reflections on water.", 0x5f8, Kind::Bool, SWITCH, When::Now),
-    untested("water_simulation_quality", "Water simulation quality", "Quality of the water simulation.", 0x604, Kind::I32, QUALITY, When::Reset),
-    untested("water_surface_wave_sim_quality", "Water wave simulation", "Quality of the water surface wave simulation.", 0x608, Kind::I32, QUALITY, When::Now),
-    untested("water_tessellation_quality", "Water tessellation", "Tessellation of water.", 0x60c, Kind::I32, QUALITY, When::Now),
-    untested("weapon_max_texture_quality", "Weapon texture limit", "Highest texture quality of weapons.", 0x610, Kind::I32, QUALITY, When::Now),
-    untested("world_height_shadow_quality", "Height-map shadow quality", "Quality of the world height-map shadows.", 0x614, Kind::F32, &[c("0", 0.0), c("1", 1.0), c("2", 2.0), c("3", 3.0)], When::Now),
-    untested("map_msaa", "Map multisampling", "Multisampling of the map.", 0x618, Kind::Bool, SWITCH, When::Now),
-    untested("vrs_enabled", "Variable-rate shading", "Variable-rate shading.", 0x619, Kind::Bool, SWITCH, When::Now),
-    untested("timecycle_quality", "Time-of-day quality", "Quality of the time-of-day effects.", 0x61c, Kind::I32, QUALITY, When::Now),
-    untested("manual_mip_bias", "Texture level bias", "Texture level bias added by hand (below 0 sharper, above 0 blurrier).", 0x620, Kind::F32, &[c("-2", -2.0), c("-1", -1.0), c("-0.5", -0.5), c("0", 0.0), c("0.5", 0.5), c("1", 1.0)], When::Now),
+    untested(
+        "rt_local_shadows",
+        "Ray-traced local shadows",
+        "Ray-traced shadows of local lights.",
+        0x58c,
+        Kind::I32,
+        QUALITY,
+        When::Start("the title makes the scene they are traced in once, at start"),
+    ),
+    untested(
+        "rt_lod_light_shadows",
+        "Ray-traced distant lights",
+        "Ray-traced shadows of distant lights.",
+        0x590,
+        Kind::Bool,
+        SWITCH,
+        When::Now,
+    ),
+    untested(
+        "rt_dynamic_shadows",
+        "Ray-traced moving shadows",
+        "Ray-traced shadows of moving objects.",
+        0x591,
+        Kind::Bool,
+        SWITCH,
+        When::Now,
+    ),
+    untested(
+        "shadow_alpha_shadow_quality",
+        "See-through shadow quality",
+        "Quality of shadows of see-through surfaces.",
+        0x59c,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "shadow_alpha_tinted_shadows",
+        "Tinted see-through shadows",
+        "Tinted shadows of see-through surfaces.",
+        0x5a0,
+        Kind::Bool,
+        SWITCH,
+        When::Now,
+    ),
+    untested(
+        "shadow_grass_shadows",
+        "Grass shadows",
+        "Quality of grass shadows.",
+        0x5a4,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "shadow_long_shadows",
+        "Long shadows",
+        "Long shadows.",
+        0x5a8,
+        Kind::Bool,
+        SWITCH,
+        When::Now,
+    ),
+    untested(
+        "shadow_particle_shadows",
+        "Particle shadows",
+        "Shadows of particles.",
+        0x5a9,
+        Kind::Bool,
+        SWITCH,
+        When::Now,
+    ),
+    untested(
+        "shadow_soft_shadows",
+        "Soft shadows",
+        "Soft shadows.",
+        0x5ac,
+        Kind::I32,
+        QUALITY,
+        When::Reset,
+    ),
+    untested(
+        "sharpen_intensity",
+        "Sharpening strength (adv.)",
+        "A second sharpening strength, of the advanced part; no reader of it was found.",
+        0x5b4,
+        Kind::F32,
+        &[
+            c("0", 0.0),
+            c("0.25", 0.25),
+            c("0.5", 0.5),
+            c("0.75", 0.75),
+            c("1", 1.0),
+            c("1.25", 1.25),
+            c("1.5", 1.5),
+            c("2", 2.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "ssro_sample_count",
+        "Screen-space samples",
+        "Samples of the screen-space reflection and occlusion.",
+        0x5b8,
+        Kind::I32,
+        &[c("1", 1.0), c("2", 2.0), c("4", 4.0), c("8", 8.0)],
+        When::Now,
+    ),
+    untested(
+        "transfer_queues_enabled",
+        "Transfer queues",
+        "Lets the title use its transfer queues.",
+        0x5c4,
+        Kind::Bool,
+        SWITCH,
+        When::Now,
+    ),
+    untested(
+        "tree_quality",
+        "Tree quality",
+        "Quality of trees.",
+        0x5c8,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "tree_tessellation_enabled",
+        "Tree tessellation",
+        "Tessellation of trees.",
+        0x5cc,
+        Kind::Bool,
+        SWITCH,
+        When::Now,
+    ),
+    untested(
+        "imposter_quality",
+        "Imposter quality",
+        "Quality of imposters (flat stand-ins for distant objects).",
+        0x5d0,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "vehicle_lod_bias",
+        "Vehicle detail bias",
+        "Detail bias of vehicles.",
+        0x5d4,
+        Kind::F32,
+        &[
+            c("-1", -1.0),
+            c("-0.5", -0.5),
+            c("0", 0.0),
+            c("0.5", 0.5),
+            c("1", 1.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "vehicle_max_texture_quality",
+        "Vehicle texture limit",
+        "Highest texture quality of vehicles.",
+        0x5d8,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "vehicle_hd_count",
+        "High-detail vehicles",
+        "Vehicles in high detail at once.",
+        0x5dc,
+        Kind::I32,
+        &[
+            c("0", 0.0),
+            c("1", 1.0),
+            c("2", 2.0),
+            c("3", 3.0),
+            c("4", 4.0),
+            c("6", 6.0),
+            c("8", 8.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "volumetrics_lighting_quality",
+        "Volumetric lighting quality",
+        "Quality of the lighting of volumetric effects.",
+        0x5e0,
+        Kind::I32,
+        QUALITY,
+        When::Reset,
+    ),
+    untested(
+        "volumetrics_raymarch_resolution_unclamped",
+        "Volumetric full resolution",
+        "Ray marching of volumetric effects at an unclamped resolution.",
+        0x5e8,
+        Kind::Bool,
+        SWITCH,
+        When::Reset,
+    ),
+    untested(
+        "water_lighting_quality",
+        "Water lighting quality",
+        "Quality of the lighting of water.",
+        0x5ec,
+        Kind::I32,
+        QUALITY,
+        When::Reset,
+    ),
+    untested(
+        "water_reflection_res_x",
+        "Water reflection width",
+        "Width of the water reflection.",
+        0x5f0,
+        Kind::I32,
+        &[
+            c("256", 256.0),
+            c("512", 512.0),
+            c("1024", 1024.0),
+            c("2048", 2048.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "water_reflection_res_y",
+        "Water reflection height",
+        "Height of the water reflection.",
+        0x5f4,
+        Kind::I32,
+        &[
+            c("128", 128.0),
+            c("256", 256.0),
+            c("512", 512.0),
+            c("1024", 1024.0),
+        ],
+        When::Now,
+    ),
+    untested(
+        "water_reflection_ssr",
+        "Water screen-space reflection",
+        "Screen-space reflections on water.",
+        0x5f8,
+        Kind::Bool,
+        SWITCH,
+        When::Now,
+    ),
+    untested(
+        "water_simulation_quality",
+        "Water simulation quality",
+        "Quality of the water simulation.",
+        0x604,
+        Kind::I32,
+        QUALITY,
+        When::Reset,
+    ),
+    untested(
+        "water_surface_wave_sim_quality",
+        "Water wave simulation",
+        "Quality of the water surface wave simulation.",
+        0x608,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "water_tessellation_quality",
+        "Water tessellation",
+        "Tessellation of water.",
+        0x60c,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "weapon_max_texture_quality",
+        "Weapon texture limit",
+        "Highest texture quality of weapons.",
+        0x610,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "world_height_shadow_quality",
+        "Height-map shadow quality",
+        "Quality of the world height-map shadows.",
+        0x614,
+        Kind::F32,
+        &[c("0", 0.0), c("1", 1.0), c("2", 2.0), c("3", 3.0)],
+        When::Now,
+    ),
+    untested(
+        "map_msaa",
+        "Map multisampling",
+        "Multisampling of the map.",
+        0x618,
+        Kind::Bool,
+        SWITCH,
+        When::Now,
+    ),
+    untested(
+        "vrs_enabled",
+        "Variable-rate shading",
+        "Variable-rate shading.",
+        0x619,
+        Kind::Bool,
+        SWITCH,
+        When::Now,
+    ),
+    untested(
+        "timecycle_quality",
+        "Time-of-day quality",
+        "Quality of the time-of-day effects.",
+        0x61c,
+        Kind::I32,
+        QUALITY,
+        When::Now,
+    ),
+    untested(
+        "manual_mip_bias",
+        "Texture level bias",
+        "Texture level bias added by hand (below 0 sharper, above 0 blurrier).",
+        0x620,
+        Kind::F32,
+        &[
+            c("-2", -2.0),
+            c("-1", -1.0),
+            c("-0.5", -0.5),
+            c("0", 0.0),
+            c("0.5", 0.5),
+            c("1", 1.0),
+        ],
+        When::Now,
+    ),
     Setting {
         key: "controller_light_bar",
         page: Page::Controller,
@@ -1806,8 +2921,16 @@ pub const SETTINGS: &[Setting] = &[
         about: "DualSense: how loud its speaker is, 1 to 10. Needs Controller speaker on.",
         target: Target::Controller(ControllerOption::SpeakerVolume),
         choices: &[
-            c("1", 64.0), c("2", 68.0), c("3", 72.0), c("4", 76.0), c("5", 80.0), c("6", 84.0), c("7", 88.0),
-            c("8", 92.0), c("9", 96.0), c("10", 100.0),
+            c("1", 64.0),
+            c("2", 68.0),
+            c("3", 72.0),
+            c("4", 76.0),
+            c("5", 80.0),
+            c("6", 84.0),
+            c("7", 88.0),
+            c("8", 92.0),
+            c("9", 96.0),
+            c("10", 100.0),
         ],
         when: When::Now,
         env: None,
@@ -1859,8 +2982,17 @@ pub const SETTINGS: &[Setting] = &[
         about: "DualSense, on top of the game's own vibration setting: off there is off here. A low Windows volume for the controller makes it weaker.",
         target: Target::Controller(ControllerOption::VibrationStrength),
         choices: &[
-            c("off", 0.0), c("1", 0.1), c("2", 0.2), c("3", 0.3), c("4", 0.4), c("5", 0.5), c("6", 0.6),
-            c("7", 0.7), c("8", 0.8), c("9", 0.9), c("10", 1.0),
+            c("off", 0.0),
+            c("1", 0.1),
+            c("2", 0.2),
+            c("3", 0.3),
+            c("4", 0.4),
+            c("5", 0.5),
+            c("6", 0.6),
+            c("7", 0.7),
+            c("8", 0.8),
+            c("9", 0.9),
+            c("10", 1.0),
         ],
         when: When::Now,
         env: None,
@@ -1941,7 +3073,12 @@ pub const SETTINGS: &[Setting] = &[
         label: "Touchpad",
         about: "Not on PS5. One finger moves around the map, two zoom it. Swipes are D-pad presses outside the map. Also works with a PS4 controller.",
         target: Target::Controller(ControllerOption::Touchpad),
-        choices: &[c("off", 0.0), c("map", 1.0), c("swipes", 3.0), c("map and swipes", 2.0)],
+        choices: &[
+            c("off", 0.0),
+            c("map", 1.0),
+            c("swipes", 3.0),
+            c("map and swipes", 2.0),
+        ],
         when: When::Now,
         env: None,
     },
@@ -1952,8 +3089,16 @@ pub const SETTINGS: &[Setting] = &[
         about: "How fast the touchpad moves and zooms the map, 1 to 10. Higher also takes shorter swipes. Also works with a PS4 controller.",
         target: Target::Controller(ControllerOption::TouchSpeed),
         choices: &[
-            c("1", 0.3), c("2", 0.45), c("3", 0.6), c("4", 0.8), c("5", 1.0), c("6", 1.25), c("7", 1.5),
-            c("8", 1.9), c("9", 2.4), c("10", 3.0),
+            c("1", 0.3),
+            c("2", 0.45),
+            c("3", 0.6),
+            c("4", 0.8),
+            c("5", 1.0),
+            c("6", 1.25),
+            c("7", 1.5),
+            c("8", 1.9),
+            c("9", 2.4),
+            c("10", 3.0),
         ],
         when: When::Now,
         env: None,
@@ -2914,10 +4059,25 @@ mod tests {
     #[test]
     fn frame_rate_offers_120_as_a_u32_cap_with_matching_text() {
         let def = SETTINGS.iter().find(|s| s.key == "frame_rate").unwrap();
-        assert_eq!(def.target, Target::Field { at: 0x660, kind: Kind::U32 });
+        assert_eq!(
+            def.target,
+            Target::Field {
+                at: 0x660,
+                kind: Kind::U32
+            }
+        );
         assert_eq!(def.env, Some("LARP_FRAME_RATE"));
         let caps: Vec<_> = def.choices.iter().map(|c| (c.text, c.value)).collect();
-        assert_eq!(caps, [("20", 20.0), ("30", 30.0), ("40", 40.0), ("60", 60.0), ("120", 120.0)]);
+        assert_eq!(
+            caps,
+            [
+                ("20", 20.0),
+                ("30", 30.0),
+                ("40", 40.0),
+                ("60", 60.0),
+                ("120", 120.0)
+            ]
+        );
         for c in def.choices {
             assert_eq!(c.text.parse::<f64>().unwrap(), c.value);
             assert_eq!(c.value.fract(), 0.0);
@@ -2994,23 +4154,52 @@ mod tests {
         assert!(mode.about.contains("Series X to Performance"));
         assert!(mode.is_default_value("Auto") && mode.is_default_value("default"));
         assert!(!mode.is_default_value("performance"));
-        assert!(!SETTINGS.iter().find(|s| s.key == "perf_alerts").unwrap().is_default_value("auto"));
+        assert!(
+            !SETTINGS
+                .iter()
+                .find(|s| s.key == "perf_alerts")
+                .unwrap()
+                .is_default_value("auto")
+        );
         for size in ["1920x1080", "2560x1440"] {
             assert!(mode.about.contains(size));
             assert!(output_choice(size).is_some());
         }
-        assert!(mode.choices.iter().any(|c| c.text == "native" && c.value == 1.0));
-        assert!(mode.choices.iter().any(|c| c.text == "quality" && c.value == 2.0 / 3.0));
-        assert!(mode.choices.iter().any(|c| c.text == "performance" && c.value == 0.5));
+        assert!(
+            mode.choices
+                .iter()
+                .any(|c| c.text == "native" && c.value == 1.0)
+        );
+        assert!(
+            mode.choices
+                .iter()
+                .any(|c| c.text == "quality" && c.value == 2.0 / 3.0)
+        );
+        assert!(
+            mode.choices
+                .iter()
+                .any(|c| c.text == "performance" && c.value == 0.5)
+        );
     }
 
     #[test]
     fn neural_rendering_is_opt_in_and_defaults_to_full_resolution() {
         assert_eq!(Target::NeuralRendering.layer_default(), Some("off"));
-        let def = SETTINGS.iter().find(|s| s.key == "neural_rendering_scale").unwrap();
+        let def = SETTINGS
+            .iter()
+            .find(|s| s.key == "neural_rendering_scale")
+            .unwrap();
         assert_eq!(def.target, Target::NeuralRenderingScale);
         assert_eq!(def.target.layer_default(), Some("100%"));
-        assert_eq!(def.choices, &[c("100%", 1.0), c("75%", 0.75), c("50%", 0.5), c("25%", 0.25)]);
+        assert_eq!(
+            def.choices,
+            &[
+                c("100%", 1.0),
+                c("75%", 0.75),
+                c("50%", 0.5),
+                c("25%", 0.25)
+            ]
+        );
     }
 
     #[test]
@@ -3026,10 +4215,17 @@ mod tests {
             ("neural_rendering_preset", "auto"),
         ] {
             let def = SETTINGS.iter().find(|s| s.key == key).unwrap();
-            assert_eq!((def.page, def.when, def.env), (Page::Picture, When::Now, None), "{key}");
+            assert_eq!(
+                (def.page, def.when, def.env),
+                (Page::Picture, When::Now, None),
+                "{key}"
+            );
             assert_eq!(def.target.layer_default(), Some(default), "{key}");
             assert!(def.choices.iter().any(|c| c.text == default), "{key}");
-            assert!(!def.target.in_block() && !def.at_launch() && !def.ini_only(), "{key}");
+            assert!(
+                !def.target.in_block() && !def.at_launch() && !def.ini_only(),
+                "{key}"
+            );
         }
     }
 
@@ -3049,7 +4245,10 @@ mod tests {
     #[test]
     fn frame_pacing_is_a_live_switch_that_defaults_to_on() {
         let def = SETTINGS.iter().find(|s| s.key == "frame_pacing").unwrap();
-        assert_eq!((def.page, def.target, def.when), (Page::Picture, Target::FramePacing, When::Now));
+        assert_eq!(
+            (def.page, def.target, def.when),
+            (Page::Picture, Target::FramePacing, When::Now)
+        );
         assert_eq!(def.choices, SWITCH);
         assert_eq!(def.env, Some("LARP_FRAME_PACING"));
         assert_eq!(def.target.layer_default(), Some("on"));
@@ -3060,17 +4259,44 @@ mod tests {
     #[test]
     fn each_stick_has_a_live_sensitivity_and_curve_that_default_to_no_change() {
         for (key, target, choices, default) in [
-            ("left_stick_sensitivity", Target::StickSensitivity(Stick::Left), STICK_SCALES, "100%"),
-            ("left_stick_curve", Target::StickCurve(Stick::Left), STICK_CURVES, "linear"),
-            ("right_stick_sensitivity", Target::StickSensitivity(Stick::Right), STICK_SCALES, "100%"),
-            ("right_stick_curve", Target::StickCurve(Stick::Right), STICK_CURVES, "linear"),
+            (
+                "left_stick_sensitivity",
+                Target::StickSensitivity(Stick::Left),
+                STICK_SCALES,
+                "100%",
+            ),
+            (
+                "left_stick_curve",
+                Target::StickCurve(Stick::Left),
+                STICK_CURVES,
+                "linear",
+            ),
+            (
+                "right_stick_sensitivity",
+                Target::StickSensitivity(Stick::Right),
+                STICK_SCALES,
+                "100%",
+            ),
+            (
+                "right_stick_curve",
+                Target::StickCurve(Stick::Right),
+                STICK_CURVES,
+                "linear",
+            ),
         ] {
             let def = SETTINGS.iter().find(|s| s.key == key).unwrap();
-            assert_eq!((def.page, def.target, def.when), (Page::Picture, target, When::Now), "{key}");
+            assert_eq!(
+                (def.page, def.target, def.when),
+                (Page::Picture, target, When::Now),
+                "{key}"
+            );
             assert_eq!(def.choices, choices, "{key}");
             assert_eq!(def.target.layer_default(), Some(default), "{key}");
             assert!(def.choices.iter().any(|c| c.text == default), "{key}");
-            assert!(!def.target.in_block() && !def.at_launch() && !def.ini_only(), "{key}");
+            assert!(
+                !def.target.in_block() && !def.at_launch() && !def.ini_only(),
+                "{key}"
+            );
             assert!(def.label.len() < 32 && lines(def.about, 74) <= 2, "{key}");
         }
     }
@@ -3112,9 +4338,16 @@ mod tests {
         assert_eq!(def.target, Target::PerfAlerts);
         assert_eq!(def.target.layer_default(), Some("auto"));
         assert_eq!(def.when, When::Now);
-        assert_eq!(def.env, None, "settings.ini only: no launch variable, no cache key");
+        assert_eq!(
+            def.env, None,
+            "settings.ini only: no launch variable, no cache key"
+        );
         assert!(!def.target.in_block() && !def.at_launch() && !def.ini_only());
-        assert!(def.label.len() < 32 && lines(def.about, 74) <= 2, "{}", def.about);
+        assert!(
+            def.label.len() < 32 && lines(def.about, 74) <= 2,
+            "{}",
+            def.about
+        );
         let texts: Vec<&str> = def.choices.iter().map(|c| c.text).collect();
         assert_eq!(texts, ["auto", "always", "off"]);
         let values: Vec<f64> = def.choices.iter().map(|c| c.value).collect();
@@ -3149,12 +4382,27 @@ mod tests {
             }
             assert_eq!(def.choices.first().map(|c| c.value), Some(first), "{key}");
             assert_eq!(def.choices.last().map(|c| c.value), Some(last), "{key}");
-            assert!(def.choices.windows(2).all(|w| w[0].value < w[1].value), "{key}");
-            assert!(def.label.len() < 32 && lines(def.about, 74) <= 2, "{key}: {}", def.about);
+            assert!(
+                def.choices.windows(2).all(|w| w[0].value < w[1].value),
+                "{key}"
+            );
+            assert!(
+                def.label.len() < 32 && lines(def.about, 74) <= 2,
+                "{key}: {}",
+                def.about
+            );
         }
         let hdr = SETTINGS.iter().position(|s| s.key == "hdr").unwrap();
         let keys: Vec<_> = SETTINGS[hdr + 1..hdr + 5].iter().map(|s| s.key).collect();
-        assert_eq!(keys, ["hdr_peak_brightness", "hdr_black_level", "hdr_brightness", "hdr_paper_white"]);
+        assert_eq!(
+            keys,
+            [
+                "hdr_peak_brightness",
+                "hdr_black_level",
+                "hdr_brightness",
+                "hdr_paper_white"
+            ]
+        );
     }
 
     #[test]
@@ -3165,19 +4413,37 @@ mod tests {
         assert_eq!(warp.when, When::Now);
         assert!(!warp.target.in_block() && !warp.at_launch() && !warp.ini_only());
         // F10 draws the value at column 34 and two 74-column rows of help.
-        assert!(warp.label.len() < 32 && lines(warp.about, 74) <= 2, "{}", warp.about);
+        assert!(
+            warp.label.len() < 32 && lines(warp.about, 74) <= 2,
+            "{}",
+            warp.about
+        );
         assert!(warp.about.starts_with("Experimental"));
-        for needed in ["RTX", "nvngx_latewarp.dll", "upscaler", "DLSS FG", "not FSR/XeSS", "Off by default"] {
+        for needed in [
+            "RTX",
+            "nvngx_latewarp.dll",
+            "upscaler",
+            "DLSS FG",
+            "not FSR/XeSS",
+            "Off by default",
+        ] {
             assert!(warp.about.contains(needed), "{needed}");
         }
-        let reach = SETTINGS.iter().find(|s| s.key == "frame_warp_reach").unwrap();
+        let reach = SETTINGS
+            .iter()
+            .find(|s| s.key == "frame_warp_reach")
+            .unwrap();
         assert_eq!(reach.page, Page::Picture);
         assert_eq!(reach.target, Target::FrameWarpReach);
         assert_eq!(reach.target.layer_default(), Some("1.9"));
         assert_eq!(reach.when, When::Now);
         assert_eq!(reach.env, Some("LARP_FRAME_WARP_MAX_DEG"));
         assert!(!reach.target.in_block() && !reach.at_launch() && !reach.ini_only());
-        assert!(reach.label.len() < 32 && lines(reach.about, 74) <= 2, "{}", reach.about);
+        assert!(
+            reach.label.len() < 32 && lines(reach.about, 74) <= 2,
+            "{}",
+            reach.about
+        );
         let values: Vec<f64> = reach.choices.iter().map(|c| c.value).collect();
         assert_eq!(values, [1.0, 1.5, 1.9, 2.5, 3.0, 4.0]);
         for choice in reach.choices {
@@ -3189,16 +4455,29 @@ mod tests {
     #[test]
     fn every_key_is_in_the_table_once() {
         for (n, s) in SETTINGS.iter().enumerate() {
-            assert!(SETTINGS[n + 1..].iter().all(|o| o.key != s.key), "{}", s.key);
+            assert!(
+                SETTINGS[n + 1..].iter().all(|o| o.key != s.key),
+                "{}",
+                s.key
+            );
             if let Some(env) = s.env {
-                assert!(SETTINGS[n + 1..].iter().all(|o| o.env != Some(env)), "{env}");
+                assert!(
+                    SETTINGS[n + 1..].iter().all(|o| o.env != Some(env)),
+                    "{env}"
+                );
             }
         }
     }
 
     #[test]
     fn the_screen_effects_keep_the_titles_look_unless_asked() {
-        let keys = ["depth_of_field", "vignette", "aim_vignette", "dark_edges", "heat_haze"];
+        let keys = [
+            "depth_of_field",
+            "vignette",
+            "aim_vignette",
+            "dark_edges",
+            "heat_haze",
+        ];
         for key in keys {
             let s = SETTINGS.iter().find(|s| s.key == key).expect(key);
             assert!(matches!(s.target, Target::ScreenEffect(_)), "{key}");
@@ -3208,7 +4487,11 @@ mod tests {
             assert!(!s.target.in_block(), "{key}");
             assert!(!s.at_launch(), "{key}");
             assert!(matches!(s.when, When::Start(_)), "{key}");
-            assert_eq!(s.env, Some(format!("LARP_{}", key.to_ascii_uppercase()).as_str()), "{key}");
+            assert_eq!(
+                s.env,
+                Some(format!("LARP_{}", key.to_ascii_uppercase()).as_str()),
+                "{key}"
+            );
             assert!(s.about.starts_with("Experimental"), "{key}");
             assert!(lines(s.about, 74) <= 2, "{key}: {}", s.about);
         }
@@ -3216,7 +4499,10 @@ mod tests {
 
     #[test]
     fn controller_options_are_live_on_their_own_page() {
-        let defs: Vec<_> = SETTINGS.iter().filter(|s| matches!(s.target, Target::Controller(_))).collect();
+        let defs: Vec<_> = SETTINGS
+            .iter()
+            .filter(|s| matches!(s.target, Target::Controller(_)))
+            .collect();
         // One row for each option: the DualSense's, 16 buttons on foot and in
         // each of four seats, and the four back buttons of a DualSense Edge.
         assert_eq!(defs.len(), ControllerOption::COUNT);
@@ -3229,17 +4515,32 @@ mod tests {
         for def in SETTINGS.iter().filter(|s| s.page == Page::Controller) {
             assert!(matches!(def.target, Target::Controller(_)));
         }
-        let haptics = defs.iter().find(|s| s.target == Target::Controller(ControllerOption::VibrationStrength)).unwrap();
+        let haptics = defs
+            .iter()
+            .find(|s| s.target == Target::Controller(ControllerOption::VibrationStrength))
+            .unwrap();
         // Off, then 1 to 10, each stronger: 10, the default, the samples as
         // they are, as on a PS5, and 1 a tenth of that.
         assert_eq!(haptics.choices.len(), 11);
-        assert_eq!((haptics.choices[0].text, haptics.choices[0].value), ("off", 0.0));
-        assert_eq!((haptics.choices[1].text, haptics.choices[1].value), ("1", 0.1));
-        assert_eq!((haptics.choices[10].text, haptics.choices[10].value), ("10", 1.0));
+        assert_eq!(
+            (haptics.choices[0].text, haptics.choices[0].value),
+            ("off", 0.0)
+        );
+        assert_eq!(
+            (haptics.choices[1].text, haptics.choices[1].value),
+            ("1", 0.1)
+        );
+        assert_eq!(
+            (haptics.choices[10].text, haptics.choices[10].value),
+            ("10", 1.0)
+        );
         assert_eq!(haptics.target.layer_default(), Some("10"));
         // The boost times that: off, as on a PS5, by default, and evenly up
         // to ten times at max.
-        let boost = defs.iter().find(|s| s.target == Target::Controller(ControllerOption::HapticsBoost)).unwrap();
+        let boost = defs
+            .iter()
+            .find(|s| s.target == Target::Controller(ControllerOption::HapticsBoost))
+            .unwrap();
         let texts: Vec<_> = boost.choices.iter().map(|c| c.text).collect();
         assert_eq!(texts, ["off", "low", "medium", "high", "max"]);
         for (i, choice) in boost.choices.iter().enumerate() {
@@ -3262,7 +4563,10 @@ mod tests {
             assert!(def.key.starts_with("controller_remap_"), "{}", def.key);
         }
         // The Edge's back buttons press nothing more unless chosen.
-        let edge: Vec<_> = defs.iter().filter(|s| s.key.starts_with("controller_edge_")).collect();
+        let edge: Vec<_> = defs
+            .iter()
+            .filter(|s| s.key.starts_with("controller_edge_"))
+            .collect();
         assert_eq!(edge.len(), 4);
         for def in edge {
             assert_eq!(def.choices, PAD_BUTTONS, "{}", def.key);
@@ -3270,10 +4574,23 @@ mod tests {
             assert!(def.about.contains("Edge"), "{}", def.key);
         }
         for def in defs {
-            assert!(def.key.starts_with("controller_") && !def.in_profiles(), "{}", def.key);
-            assert_eq!((def.page, def.when, def.env), (Page::Controller, When::Now, None));
-            assert!(def.target.layer_default().is_some() && !def.target.in_block() && !def.at_launch());
-            assert!(def.label.len() < 32 && lines(def.about, 74) <= 2, "{}", def.about);
+            assert!(
+                def.key.starts_with("controller_") && !def.in_profiles(),
+                "{}",
+                def.key
+            );
+            assert_eq!(
+                (def.page, def.when, def.env),
+                (Page::Controller, When::Now, None)
+            );
+            assert!(
+                def.target.layer_default().is_some() && !def.target.in_block() && !def.at_launch()
+            );
+            assert!(
+                def.label.len() < 32 && lines(def.about, 74) <= 2,
+                "{}",
+                def.about
+            );
         }
     }
 }
