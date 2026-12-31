@@ -14,6 +14,7 @@ VODKA-REV is a high-performance standalone Windows x64 fork of larp, an Xbox Ser
 ## Project links
 
 - Source code and releases: [RealEragosBilal/VODKA-REV](https://github.com/RealEragosBilal/VODKA-REV)
+- Community: [Join the VODKA-REV Fluxer](https://fluxer.gg/RUG1vGpA)
 - Report a problem: [GitHub Issues](https://github.com/RealEragosBilal/VODKA-REV/issues)
 - License: [GPL-3.0](LICENSE)
 ## Requirements
