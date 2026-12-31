@@ -52,6 +52,9 @@ def run(binary, cwd, env, ready):
                 # Wait for the shared webview to request setup via IPC. A blank
                 # GTK window alone does not prove the frontend initialized.
                 if not ready and (Path(env["HOME"]) / "ui-check").exists():
+                    marker = (Path(env["HOME"]) / "ui-check").read_text()
+                    if marker != "ready":
+                        raise RuntimeError(f"Tauri bootstrap failed: {marker}")
                     info = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
                     found = re.findall(r'^\s*(0x[0-9a-f]+) "VODKA":', info, re.M)
                     for window in found:

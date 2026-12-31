@@ -162,10 +162,12 @@ async fn bootstrap(state: State<'_, Launcher>) -> Reply<Bootstrap> {
         let result = load_bootstrap(&state);
         // The isolated native smoke test sets this variable to prove that the
         // WebView loaded and completed its first Tauri IPC bootstrap.
-        if result.is_ok()
-            && let Some(path) = std::env::var_os("VODKA_SMOKE_READY_FILE")
-        {
-            let _ = fs::write(path, b"ready");
+        if let Some(path) = std::env::var_os("VODKA_SMOKE_READY_FILE") {
+            let marker = match &result {
+                Ok(_) => "ready".to_owned(),
+                Err(error) => format!("bootstrap-error: {error}"),
+            };
+            let _ = fs::write(path, marker);
         }
         result
     })
