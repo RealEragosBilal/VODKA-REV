@@ -11,12 +11,25 @@ VODKA-REV is a high-performance standalone Windows x64 fork of larp, an Xbox Ser
 
 **This repository and its release ZIP contain no original game files, game code, game assets, saves, caches or proprietary SDK binaries.** Supply your own copy of the Xbox Series title. The project is independent of the game's developer and publisher.
 
+## Table of contents
+
+- [Project links](#project-links)
+- [Requirements](#requirements)
+- [Quick start](#quick-start)
+- [Performance](#performance)
+- [Diagnosing long frames](#diagnosing-long-frames)
+- [Build from source](#build-from-source)
+- [Publishing a VODKA-REV release](#publishing-a-vodka-rev-release)
+- [License and credits](#license-and-credits)
+- [Linux support](#linux-support)
+
 ## Project links
 
 - Source code and releases: [RealEragosBilal/VODKA-REV](https://github.com/RealEragosBilal/VODKA-REV)
 - Community: [Join the VODKA-REV Fluxer](https://fluxer.gg/RUG1vGpA)
 - Report a problem: [GitHub Issues](https://github.com/RealEragosBilal/VODKA-REV/issues)
 - License: [GPL-3.0](LICENSE)
+
 ## Requirements
 
 - **Minimum GPU** is **NVIDIA RTX** or **AMD Radeon RX 6000+ (RDNA 2+)**, with **8 GB or more of VRAM** on either family. NVIDIA RTX is the tested Windows configuration. GPUs without mesh shaders may show missing objects.
