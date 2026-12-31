@@ -588,6 +588,8 @@ function handleProcessStatus(payload: DiagnosticStatus): void {
 }
 
 async function main(): Promise<void> {
+  // No-op outside the isolated Linux smoke test; records whether frontend JS starts.
+  await invoke('smoke_frontend_started').catch(() => undefined)
   // Start Dawn splash as soon as the window paints while bootstrap runs underneath.
   startBootSplash()
   // Quick play can already be running or finishing as the UI opens.

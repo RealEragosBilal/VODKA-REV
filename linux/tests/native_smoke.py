@@ -40,41 +40,59 @@ def close_window(window):
 
 
 def run(binary, cwd, env, ready):
-    with subprocess.Popen([binary, *(["--play"] if ready else [])], env=env, cwd=cwd) as child:
-        try:
-            deadline = time.monotonic() + 45
-            while time.monotonic() < deadline:
-                if ready and ready.exists():
-                    ready.with_suffix(".ack").touch()
-                    break
-                if child.poll() is not None:
-                    raise RuntimeError(f"Launcher exited before readiness ({child.returncode})")
-                # Wait for the shared webview to request setup via IPC. A blank
-                # GTK window alone does not prove the frontend initialized.
-                if not ready and (Path(env["HOME"]) / "ui-check").exists():
-                    marker = (Path(env["HOME"]) / "ui-check").read_text()
-                    if marker != "ready":
-                        raise RuntimeError(f"Tauri bootstrap failed: {marker}")
-                    info = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
-                    found = re.findall(r'^\s*(0x[0-9a-f]+) "VODKA":', info, re.M)
-                    for window in found:
-                        prop = subprocess.check_output(["xprop", "-id", window, "_NET_WM_PID"], text=True)
-                        if prop.strip().endswith(f"= {child.pid}"):
-                            close_window(int(window, 16))
-                            break
-                    else:
-                        time.sleep(0.1)
-                        continue
-                    break
-                time.sleep(0.1)
-            else:
-                raise RuntimeError("Timed out waiting for launcher readiness")
-            if child.wait(timeout=20) != 0:
-                raise RuntimeError("Launcher failed to shut down cleanly")
-        finally:
-            if child.poll() is None:
-                child.kill()
-                child.wait()
+    label = "play" if ready else "ui"
+    log_path = cwd / f"launcher-{label}.log"
+    trace_path = Path(env["VODKA_SMOKE_TRACE_FILE"])
+    with log_path.open("w", encoding="utf-8") as log:
+        with subprocess.Popen([binary, *(["--play"] if ready else [])], env=env, cwd=cwd,
+                              stdout=log, stderr=subprocess.STDOUT, text=True) as child:
+            try:
+                deadline = time.monotonic() + 45
+                while time.monotonic() < deadline:
+                    if ready and ready.exists():
+                        ready.with_suffix(".ack").touch()
+                        break
+                    if child.poll() is not None:
+                        log.flush()
+                        raise RuntimeError(
+                            f"Launcher exited before readiness ({child.returncode}). "
+                            f"Trace: {trace_path.read_text() if trace_path.exists() else '<empty>'}. "
+                            f"Log: {log_path.read_text(errors='replace')[-12000:]}"
+                        )
+                    # Wait for real frontend IPC, not merely a visible GTK window.
+                    if not ready and (Path(env["HOME"]) / "ui-check").exists():
+                        marker = (Path(env["HOME"]) / "ui-check").read_text()
+                        if marker != "ready":
+                            raise RuntimeError(f"Tauri bootstrap failed: {marker}")
+                        info = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
+                        found = re.findall(r'^\s*(0x[0-9a-f]+) "VODKA":', info, re.M)
+                        for window in found:
+                            prop = subprocess.check_output(["xprop", "-id", window, "_NET_WM_PID"], text=True)
+                            if prop.strip().endswith(f"= {child.pid}"):
+                                close_window(int(window, 16))
+                                break
+                        else:
+                            time.sleep(0.1)
+                            continue
+                        break
+                    time.sleep(0.1)
+                else:
+                    log.flush()
+                    trace = trace_path.read_text(errors="replace") if trace_path.exists() else "<empty>"
+                    output = log_path.read_text(errors="replace")[-12000:]
+                    windows = subprocess.run(["xwininfo", "-root", "-tree"], capture_output=True,
+                                              text=True, check=False).stdout[-6000:]
+                    raise RuntimeError(
+                        f"Timed out waiting for launcher readiness ({label}). "
+                        f"Trace: {trace}. Log: {output}. Windows: {windows}"
+                    )
+                if child.wait(timeout=20) != 0:
+                    log.flush()
+                    raise RuntimeError(f"Launcher failed to shut down cleanly. Log: {log_path.read_text(errors='replace')[-12000:]}")
+            finally:
+                if child.poll() is None:
+                    child.kill()
+                    child.wait()
 
 
 def smoke(args, base):
@@ -116,6 +134,7 @@ def smoke(args, base):
     game = home / "fixture.exe"
     game.write_bytes(b"fixture")
     ready = home / "ready"
+    trace = base / "smoke-trace.log"
     (tools / "proton").write_text("#!/bin/sh\nexit 99\n")
     (tools / "umu-run").write_text("""#!/bin/bash
 set -eu
@@ -139,7 +158,8 @@ exit 88
                XDG_DATA_HOME=str(home / "data"), VODKA_RUNNER="proton", PROTONPATH=str(tools),
                LARP_GAME_EXE=str(game), GDK_BACKEND="x11", LIBGL_ALWAYS_SOFTWARE="1",
                WEBKIT_DISABLE_DMABUF_RENDERER="1", NO_AT_BRIDGE="1",
-               VODKA_SMOKE_READY_FILE=str(home / "ui-check"))
+               VODKA_SMOKE_READY_FILE=str(home / "ui-check"),
+               VODKA_SMOKE_TRACE_FILE=str(trace))
     if os.getuid() == 0:
         # Only the disposable root WSL fixture lacks an unprivileged WebKit sandbox.
         env["WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS"] = "1"

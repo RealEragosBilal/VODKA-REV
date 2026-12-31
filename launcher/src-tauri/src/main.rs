@@ -28,6 +28,9 @@ mod window_state;
 #[cfg(test)]
 mod tests_contract;
 
+#[cfg(target_os = "linux")]
+use std::io::Write;
+
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -155,11 +158,33 @@ struct Bootstrap {
     startup_status: Option<serde_json::Value>,
 }
 
+fn smoke_trace(event: &str) {
+    #[cfg(target_os = "linux")]
+    if let Some(path) = std::env::var_os("VODKA_SMOKE_TRACE_FILE") {
+        if let Ok(mut file) = fs::OpenOptions::new().create(true).append(true).open(path) {
+            let _ = writeln!(file, "{event}");
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
+    let _ = event;
+}
+
+#[tauri::command]
+fn smoke_frontend_started() {
+    smoke_trace("frontend-started");
+}
+
 #[tauri::command]
 async fn bootstrap(state: State<'_, Launcher>) -> Reply<Bootstrap> {
     let state = state.inner().clone();
     async_runtime::spawn_blocking(move || {
         let result = load_bootstrap(&state);
+        #[cfg(target_os = "linux")]
+        smoke_trace(if result.is_ok() {
+            "bootstrap-ok"
+        } else {
+            "bootstrap-error"
+        });
         // The isolated native smoke test sets this variable to prove that the
         // WebView loaded and completed its first Tauri IPC bootstrap.
         if let Some(path) = std::env::var_os("VODKA_SMOKE_READY_FILE") {
@@ -1205,10 +1230,21 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
+            #[cfg(target_os = "linux")]
+            smoke_trace("tauri-setup-started");
             if let Err(error) = setup_launcher(app.handle()) {
                 startup_failure(app.handle(), error);
             }
+            #[cfg(target_os = "linux")]
+            smoke_trace("tauri-setup-finished");
             Ok(())
+        })
+        .on_page_load(|_webview, _payload| {
+            #[cfg(target_os = "linux")]
+            smoke_trace(match _payload.event() {
+                tauri::webview::PageLoadEvent::Started => "webview-page-started",
+                tauri::webview::PageLoadEvent::Finished => "webview-page-finished",
+            });
         })
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event
@@ -1222,6 +1258,7 @@ fn main() {
             window_state::event(window, event);
         })
         .invoke_handler(tauri::generate_handler![
+            smoke_frontend_started,
             bootstrap,
             finish_close,
             platform::check_setup,
