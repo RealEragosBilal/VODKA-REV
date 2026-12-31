@@ -1,4 +1,4 @@
-import type { Crash } from '../api/diagnostics'
+import { buildDiagnostics, reportIssue, type Crash } from '../api/diagnostics'
 import { icons } from '../controls'
 import { setNotice } from '../feedback'
 import { t } from '../i18n'
@@ -22,11 +22,67 @@ export function renderCrashCard(crash: Crash): string {
     <ol>${crash.nextSteps.map(step => `<li><bdi>${tx(step)}</bdi></li>`).join('')}</ol>
     <div class="console-actions">
       ${crash.id === 'mission-call' || crash.id === 'mission-read' ? `<button type="button" class="btn sm" data-tab="Saves">${icons.folder}<span>${tx('Saves')}</span></button>` : ''}
-      <button type="button" class="btn sm primary" data-action="copy-diagnostics">${icons.copy}<span>${tx('Copy report')}</span></button>
-      <button type="button" class="btn sm" data-action="report-issue">${tx('Report issue')}</button>
+      <button type="button" class="btn sm primary" id="review-crash-report">${icons.copy}<span>${tx('Report issue')}</span></button>
       <button type="button" class="btn sm" id="view-crash-log" data-tab="Logs">${icons.console}<span>${tx('View log')}</span></button>
       ${details ? `<code dir="ltr">${esc(details)}</code>` : ''}
     </div>`
+}
+
+async function reviewCrashReport(trigger: HTMLButtonElement): Promise<void> {
+  if (state.updateInstalling || trigger.disabled) return
+  trigger.disabled = true
+  const previous = trigger.innerHTML
+  trigger.textContent = 'Preparing report...'
+  try {
+    const report = await buildDiagnostics(state.config)
+    if (state.updateInstalling) return
+    const dialog = document.createElement('dialog')
+    dialog.className = 'version-picker crash-report-dialog'
+    dialog.setAttribute('aria-labelledby', 'crash-report-title')
+    dialog.innerHTML = `
+      <h2 id="crash-report-title">${'Review crash report'}</h2>
+      <p>${'This report contains technical details and recent logs. Personal file paths are removed. Nothing is sent until you approve it.'}</p>
+      <textarea class="crash-report-preview" aria-label="${tx('Copy diagnostics')}"></textarea>
+      <label class="crash-report-consent">
+        <input type="checkbox" id="crash-report-consent">
+        <span>${'I reviewed this report and want to open the GitHub issue form.'}</span>
+      </label>
+      <div class="version-actions">
+        <button class="btn" type="button" id="crash-report-cancel">${tx('Cancel')}</button>
+        <button class="btn primary" type="button" id="crash-report-submit" disabled>${tx('Report issue')}</button>
+      </div>`
+    const preview = dialog.querySelector<HTMLTextAreaElement>('.crash-report-preview')!
+    preview.value = report
+    const consent = dialog.querySelector<HTMLInputElement>('#crash-report-consent')!
+    const submit = dialog.querySelector<HTMLButtonElement>('#crash-report-submit')!
+    const cancel = dialog.querySelector<HTMLButtonElement>('#crash-report-cancel')!
+    consent.onchange = () => { submit.disabled = !consent.checked }
+    cancel.onclick = () => dialog.close()
+    dialog.onclose = () => dialog.remove()
+    submit.onclick = async () => {
+      if (!consent.checked || submit.disabled) return
+      submit.disabled = true
+      submit.textContent = 'Opening GitHub...'
+      try {
+        await navigator.clipboard.writeText(preview.value)
+        await reportIssue()
+        dialog.close()
+        setNotice(t('Diagnostics copied with personal paths removed'))
+      } catch (error) {
+        submit.disabled = false
+        submit.textContent = 'Report issue'
+        setNotice(error, true)
+      }
+    }
+    document.querySelector('#app')!.append(dialog)
+    dialog.showModal()
+    preview.focus()
+  } catch (error) {
+    setNotice(error, true)
+  } finally {
+    trigger.disabled = false
+    trigger.innerHTML = previous
+  }
 }
 
 // IDs describe the diagnosis and can recur on a later run. An active status
@@ -70,6 +126,9 @@ export function updateCrashCard(): void {
     state.process.crash = null
     views.updateChrome()
     el('topbar-launch')?.focus({ preventScroll: true })
+  }
+  const reportButton = el<HTMLButtonElement>('review-crash-report'); if (reportButton) reportButton.onclick = event => {
+    void reviewCrashReport(event.currentTarget as HTMLButtonElement)
   }
   // The delegated data-tab handler navigates after this local click handler.
   el('view-crash-log')!.onclick = () => {

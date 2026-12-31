@@ -2186,3 +2186,35 @@ html[dir="rtl"] .select-native[data-option="resolution"]:has(option:checked:not(
   margin: 0;
   background: var(--raise);
 }
+
+.crash-report-dialog {
+  width: min(720px, 92vw);
+}
+.crash-report-preview {
+  display: block;
+  width: 100%;
+  min-height: 220px;
+  max-height: 42vh;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--well);
+  color: var(--fg);
+  font: 12px/1.5 var(--font-mono);
+  white-space: pre;
+  overflow: auto;
+}
+.crash-report-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 14px;
+  color: var(--fg-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.crash-report-consent input {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
