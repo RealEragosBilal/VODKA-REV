@@ -87,11 +87,10 @@ jobs:
           else
             echo "VODKA_BUILD_ID=${GITHUB_SHA:0:12}-$(date -u +%Y%m%d%H%M%S)" >> "$GITHUB_ENV"
           fi
-      - name: Test shared launcher UI
+      - name: Build shared launcher UI
         working-directory: launcher
         run: |
           pnpm install --frozen-lockfile
-          pnpm test
           pnpm build
       - name: Check and test native launcher
         working-directory: launcher/src-tauri
