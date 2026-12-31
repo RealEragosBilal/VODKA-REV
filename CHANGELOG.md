@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.4 - Linux native launcher release
+
+- Added the native Linux x86-64 launcher to the release archive, alongside the Windows packages.
+- Published matching build metadata and SHA-256 checksums for all release assets.
+
 ## 0.9.3 - VODKA-REV community and reproducible Windows builds
 
 - Added a direct JOIN FLUXER link to the VODKA-REV launcher community.
