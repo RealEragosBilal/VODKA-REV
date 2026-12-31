@@ -391,7 +391,18 @@ if ($SkipBuild) {
         $buildId = $commit.Substring(0, 12) + '-' + (Get-Date).ToUniversalTime().ToString('yyyyMMddHHmmss')
     }
     $dxc = Find-Dxc
+    # PE file metadata is authoritative for the Windows SDK executable, but custom
+    # wrappers (and some SDK distributions) do not expose ProductVersion. Fall back
+    # to DXC's own version output rather than treating an empty metadata field as a
+    # definitive unsupported compiler.
     $dxcProductVersion = (Get-Item -LiteralPath $dxc).VersionInfo.ProductVersion
+    if ($dxcProductVersion -notmatch '^1\.9\.2602\.17(?:\s|$)') {
+        $versionOutput = & $dxc -version 2>&1 | Out-String
+        if ($LASTEXITCODE -eq 0) {
+            $versionMatch = [regex]::Match($versionOutput, '(?<!\d)1\.9\.2602\.17(?:\s|$)')
+            if ($versionMatch.Success) { $dxcProductVersion = $versionMatch.Value.Trim() }
+        }
+    }
     if ($dxcProductVersion -notmatch '^1\.9\.2602\.17(?:\s|$)') {
         throw "Unsupported DXC version '$dxcProductVersion' at '$dxc'. VODKA-REV releases require DXC 1.9.2602.17."
     }
