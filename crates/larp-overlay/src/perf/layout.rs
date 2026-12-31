@@ -133,8 +133,11 @@ impl<'a> Layout<'a> {
             let rows = pool_rows(&vram.pools, self.size.width - 2.0 * PAD).count() as f32;
             let legend = if rows > 0.0 { 8.0 + rows * (ROW + 1.0) - 1.0 } else { 0.0 };
             self.push(12.0, ROW + 6.0 + 8.0 + legend, Block::Memory(vram));
+            if let Some(physical) = vram.physical.filter(|&bytes| bytes > 0) {
+                self.line(4.0, "Physical VRAM", format!("{:.1} GB", gb(physical)), vram.used > physical);
+            }
             if vram.budget > 0 && vram.target.is_some_and(|target| target > 0 && target != vram.budget) {
-                self.line(4.0, "Windows budget", format!("{:.1} GB", gb(vram.budget)), vram.used > vram.budget);
+                self.line(4.0, "DXGI budget", format!("{:.1} GB", gb(vram.budget)), vram.used > vram.budget);
             }
         }
         if let Some((used, budget)) = full.shared.filter(|&(used, _)| used > 0) {
