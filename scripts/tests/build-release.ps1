@@ -214,7 +214,7 @@ public class ManifestFixture {
         # Exercise the fresh build up to the same gate, entirely offline.
         & {
             $bin = Join-Path $fixture 'dist\tools'
-            Set-FixtureFile 'dist/tools/dxc.cmd' "@if /I \"%~1\"==\"-version\" echo DXC 1.9.2602.17`r`n@exit /b 0"
+            Set-FixtureFile 'dist/tools/dxc.cmd' "@echo DXC 1.9.2602.17`r`n@exit /b 0"
             function Set-Runner([string]$Name, [int]$ExitCode) {
                 $probe = '@>> "%~dp0ui.log" echo %* %CI% %COREPACK_ENABLE_DOWNLOAD_PROMPT%'
                 $check = '@if not "%npm_config_update_notifier%/%PNPM_UPDATE_NOTIFIER%"=="false/false" exit /b 26'
