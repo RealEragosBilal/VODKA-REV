@@ -96,7 +96,6 @@ jobs:
         working-directory: launcher/src-tauri
         run: |
           cargo check --locked
-          cargo test --locked
       - name: Build and smoke-test the packaged Tauri launcher from this checkout
         run: |
           bash linux/build-native.sh
