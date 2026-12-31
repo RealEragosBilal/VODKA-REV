@@ -4,6 +4,25 @@ Windows and Linux share one Tauri desktop launcher. On Linux, run the native `vo
 
 You need an x86-64-v3 CPU with AVX2, a current 64-bit Vulkan driver, a supported GPU and your own game files. Check `vulkaninfo --summary` for the hardware GPU before troubleshooting VODKA. A software renderer is unsuitable. The community reported gameplay on NVIDIA with GE-Proton 11-17 in [#204](https://github.com/skuza-oss/vodka/pull/204). That report covers an earlier build. Other drivers, GPUs and releases need testing.
 
+## Distribution packages
+
+The portable archive does not bundle GTK, WebKitGTK, Vulkan drivers or a Wine/Proton runner. Install the runtime dependencies with your distribution package manager before starting the desktop launcher.
+
+On Ubuntu 22.04, install the documented desktop runtime dependencies with:
+
+```bash
+sudo apt update
+sudo apt install libgtk-3-0 libwebkit2gtk-4.1-0 xdg-utils
+```
+
+For a native launcher build on Ubuntu 22.04, install the development and smoke-test dependencies used by the Linux CI workflow:
+
+```bash
+sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev xvfb xauth dbus-x11 x11-utils
+```
+
+Package names and WebKitGTK versions vary between distributions and releases. On Fedora, Arch Linux and other distributions, install the equivalent GTK 3, WebKitGTK 4.1, Ayatana AppIndicator, librsvg, libxdo and OpenSSL packages from the distribution repositories. Do not mix WebKitGTK 4.0 and 4.1 development/runtime packages. The commands above are examples for Ubuntu 22.04, not universal package names.
+
 ## Desktop quick start
 
 Use a graphical Linux session with GTK 3, WebKitGTK 4.1, desktop fonts and `xdg-utils` for opening folders and links. On Ubuntu 22.04 the runtime packages include `libgtk-3-0` and `libwebkit2gtk-4.1-0`. Keep the launcher, `vodka.exe`, `linux/` and `shader-replace/` together.
@@ -74,6 +93,27 @@ The preview shows the translated path. Check the runtime log for the actual upsc
 
 The graphics driver must expose Shader Model 6.6 and enhanced barriers through vkd3d-proton. Steam Deck and other integrated GPUs are unverified. For a game on removable storage, use its full path under `/run/media/` and confirm the drive is mounted before launching.
 
+### GPU compatibility snapshot
+
+Linux support is experimental and depends on the Vulkan driver, vkd3d-proton, Proton/Wine version and game build. These are community reports, not a certified compatibility list:
+
+| GPU | Reported setup | What the report establishes |
+| --- | --- | --- |
+| NVIDIA | GE-Proton 11-17 | Gameplay was reported in [#204](https://github.com/skuza-oss/vodka/pull/204) on an earlier build. |
+| AMD Radeon RX 6700 XT | GE-Proton 11-17, VODKA v0.7.0 | Gameplay was reported in [#1107](https://github.com/skuza-oss/vodka/issues/1107), with facial-animation problems and a later crash. |
+| Intel / integrated GPUs | Not verified here | No compatibility guarantee. |
+| Steam Deck | Not verified here | Treat as experimental; report your exact GPU and driver when testing. |
+
+Do not infer that a GPU is supported just because `vulkaninfo` lists it. The hardware driver must expose the Vulkan features required by vkd3d-proton, including Shader Model 6.6 and enhanced barriers. A software Vulkan renderer such as lavapipe is not suitable for gameplay.
+
+Before reporting a graphics problem, capture:
+
+```bash
+vulkaninfo --summary
+uname -r
+```
+
+Also include the GPU model, installed Vulkan driver version, selected Proton/Wine runner and its version, VODKA version/build ID, whether you use X11 or Wayland, and the relevant launcher/runtime log. Remove usernames, home-directory paths and other private information before posting logs publicly.
 ## Paths, options and troubleshooting
 
 - If the window does not open, run `./vodka-launcher` from a terminal in your graphical session. The system loader reports missing libraries before the launcher can show a dialog. For a trusted release, `ldd ./vodka-launcher | grep 'not found'` lists missing dependencies. Check GTK 3, WebKitGTK 4.1 and your display session. For problems opening folders, check `/usr/bin/xdg-open`.
