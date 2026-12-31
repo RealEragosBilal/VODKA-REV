@@ -65,6 +65,9 @@ pub struct Vram {
     pub used: u64,
     pub target: Option<u64>,
     pub budget: u64,
+    /// Physical dedicated video memory reported by the selected DXGI adapter.
+    /// This is hardware capacity, not the process budget granted by the driver.
+    pub physical: Option<u64>,
     /// What holds it, largest first. Drawn as segments of the bar.
     pub pools: Vec<Pool>,
 }
