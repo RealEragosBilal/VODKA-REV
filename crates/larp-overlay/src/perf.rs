@@ -161,7 +161,7 @@ mod tests {
         let layout = Layout::new(&v);
         assert!(layout.size.height > before);
         assert_eq!(layout.blocks.iter().filter(|(_, b)| matches!(b, Block::Meter { warn: true, .. })).count(), 2);
-        assert!(layout.blocks.iter().any(|(_, b)| matches!(b, Block::Line { label: "Windows budget", .. })));
+        assert!(layout.blocks.iter().any(|(_, b)| matches!(b, Block::Line { label: "DXGI budget", .. })));
         for n in [0, 1, 5, 120] {
             v.frames_ms = vec![5.0; n];
             check_size(&v, 1.17);
@@ -238,7 +238,7 @@ mod tests {
                 gpu_percent: Some(f32::NAN),
                 ram: u64::MAX,
                 vram: Some(Vram {
-                    used: u64::MAX, target: Some(1), budget: 0,
+                    used: u64::MAX, target: Some(1), budget: 0, physical: None,
                     pools: vec![Pool { name: long.clone(), bytes: u64::MAX }; 3],
                 }),
                 shared: Some((u64::MAX, 0)),
