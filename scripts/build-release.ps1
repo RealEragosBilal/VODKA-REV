@@ -600,7 +600,7 @@ if ($actualShaderPack -cne $pinnedShaderPack) {
 
 $package = 'vodka-win64'
 $zipName = "$package.zip"
-$setupName = 'launcher-installer.exe'
+$setupName = 'VODKAREV-Setup.exe'
 $linuxName = 'vodka-linux-x86_64.tar.gz'
 $dist = Join-Path $repo 'dist'
 $release = Join-Path $dist $package
