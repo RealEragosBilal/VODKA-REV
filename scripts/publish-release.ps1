@@ -17,7 +17,7 @@ function Get-ReleaseAssetPaths([string]$Directory) {
 
     $lines = @(Get-Content -LiteralPath $sums)
     $assets = @()
-    foreach ($name in 'vodka-win64.zip', 'launcher-installer.exe', 'vodka-linux-x86_64.tar.gz') {
+    foreach ($name in 'vodka-win64.zip', 'VODKAREV-Setup.exe', 'vodka-linux-x86_64.tar.gz') {
         $escaped = [regex]::Escape($name)
         $entries = @($lines | Where-Object { $_ -match "^\s*([0-9a-fA-F]{64})\s+\*?$escaped\s*$" })
         $path = Join-Path $Directory $name
