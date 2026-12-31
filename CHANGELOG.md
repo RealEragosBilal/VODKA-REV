@@ -446,7 +446,7 @@ Thanks to VGLALALA (@ddxsuperman) for maintaining [vodka-rdna](https://github.co
 
 ## 0.7.2 - Launcher redesign, shader performance, memory use and ray tracing stability
 
-**Upgrading from v0.7.1 on Windows?** Run `VODKA-Setup.exe` or extract the full `vodka-win64.zip`, including `shader-replace/`. The v0.7.1 updater skips the new shader binding files. If you already used it, v0.7.2 automatically uses translated shaders for incomplete replacements. Install the full package to restore all four optimized shaders.
+**Upgrading from v0.7.1 on Windows?** Run `VODKAREV-Setup.exe` or extract the full `vodka-win64.zip`, including `shader-replace/`. The v0.7.1 updater skips the new shader binding files. If you already used it, v0.7.2 automatically uses translated shaders for incomplete replacements. Install the full package to restore all four optimized shaders.
 
 The v0.7.2 launcher includes `.cbvs`, `.srvs`, `.tsrvs` and `.tuavs` in future updates and checks for missing files. The Linux archive includes them too.
 
@@ -767,7 +767,7 @@ Additional thanks to megumiss for the original Simplified Chinese translation, S
 - These changes target stalls. Results depend on scene, driver, available memory and cache state.
 
 ### Installation and cache
-- Use **VODKA-Setup.exe** for a per-user Windows install or **vodka-win64.zip** for a portable install. Verify either download with **SHA256SUMS.txt**. Existing portable installations can continue using the launcher updater.
+- Use **VODKAREV-Setup.exe** for a per-user Windows install or **vodka-win64.zip** for a portable install. Verify either download with **SHA256SUMS.txt**. Existing portable installations can continue using the launcher updater.
 - **Keep your existing cache.** The shader translator is unchanged from 0.5.5. The new executable refreshes the warm pipeline manifest and changed shaders can rebuild affected pipelines. The first launch can take longer.
 
 ### Credits
