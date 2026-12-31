@@ -148,10 +148,10 @@ version = "1.2.3"
         ForEach-Object { $_.FullName.Substring($fixture.Length).Replace('\', '/') }
     Set-FixtureFile '.git/info/exclude' (($baseline + '/dist/') -join "`n")
     foreach ($i in 1..7) { Set-FixtureFile "launcher/src-tauri/icons/icon-$i.png" 'draft' }
-    Set-FixtureFile 'dist/VODKA-Setup.exe' 'old installer'
+    Set-FixtureFile 'dist/VODKAREV-Setup.exe' 'old installer'
     Set-FixtureFile 'dist/vodka-win64.zip' 'old zip'
     Set-FixtureFile 'dist/vodka-win64/README.md' 'old folder'
-    $setup = Join-Path $fixture 'dist\VODKA-Setup.exe'
+    $setup = Join-Path $fixture 'dist\VODKAREV-Setup.exe'
     $zip = Join-Path $fixture 'dist\vodka-win64.zip'
     # A missing installer tool must be diagnosed before checking an absent
     # binary, even in a checkout whose name contains wildcard characters.
