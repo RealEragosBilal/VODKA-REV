@@ -157,11 +157,12 @@ mod tests {
         let before = sparse.size.height;
         let full = v.full.as_mut().unwrap();
         full.cpu = Some(Cpu { own: 46.0, pc: 92.0, busiest_thread: Some(90.0) });
-        full.vram = Some(Vram { target: Some(7 << 30), budget: 8 << 30, ..Vram::default() });
+        full.vram = Some(Vram { target: Some(7 << 30), budget: 8 << 30, physical: Some(8 << 30), ..Vram::default() });
         let layout = Layout::new(&v);
         assert!(layout.size.height > before);
         assert_eq!(layout.blocks.iter().filter(|(_, b)| matches!(b, Block::Meter { warn: true, .. })).count(), 2);
         assert!(layout.blocks.iter().any(|(_, b)| matches!(b, Block::Line { label: "DXGI budget", .. })));
+        assert!(layout.blocks.iter().any(|(_, b)| matches!(b, Block::Line { label: "Physical VRAM", .. })));
         for n in [0, 1, 5, 120] {
             v.frames_ms = vec![5.0; n];
             check_size(&v, 1.17);
