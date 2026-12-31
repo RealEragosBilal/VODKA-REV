@@ -181,7 +181,7 @@ fn vram() -> Vram {
         ("Streamed", 2662), ("Textures", 1536), ("Geometry", 922),
         ("Ray tracing", 717), ("Copies", 410), ("Other", 307),
     ].into_iter().map(|(name, size)| Pool { name: name.into(), bytes: mb(size) }).collect();
-    Vram { used: pools.iter().map(|p| p.bytes).sum(), target: Some(mb(7373)), budget: mb(8192), pools }
+    Vram { used: pools.iter().map(|p| p.bytes).sum(), target: Some(mb(7373)), budget: mb(8192), physical: Some(mb(8192)), pools }
 }
 
 // Eight repeatable seconds of frame pacing, including the time spent in hitches.
