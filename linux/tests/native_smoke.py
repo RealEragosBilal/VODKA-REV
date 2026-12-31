@@ -135,7 +135,8 @@ exit 88
                XDG_RUNTIME_DIR=str(runtime), XDG_CACHE_HOME=str(home / "cache"),
                XDG_DATA_HOME=str(home / "data"), VODKA_RUNNER="proton", PROTONPATH=str(tools),
                LARP_GAME_EXE=str(game), GDK_BACKEND="x11", LIBGL_ALWAYS_SOFTWARE="1",
-               WEBKIT_DISABLE_DMABUF_RENDERER="1", NO_AT_BRIDGE="1")
+               WEBKIT_DISABLE_DMABUF_RENDERER="1", NO_AT_BRIDGE="1",
+               VODKA_SMOKE_READY_FILE=str(home / "ui-check"))
     if os.getuid() == 0:
         # Only the disposable root WSL fixture lacks an unprivileged WebKit sandbox.
         env["WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS"] = "1"
@@ -145,10 +146,10 @@ exit 88
     if result.returncode != 1 or b"graphical desktop session" not in result.stderr:
         raise RuntimeError(f"Expected a missing display diagnostic, got {result.stderr!r}")
     run(launcher, base, env, ready)
-    setup = install / "linux/setup.sh"
-    setup.write_text('if [[ $1 == --check ]]; then touch "$HOME/ui-check"; fi\n' + setup.read_text())
+    # The marker is written only after the WebView invokes the real bootstrap
+    # IPC command. No fake setup-script invocation is needed.
     run(launcher, base, env, None)
-    print("Extracted Tauri launcher passed fake quick play, webview setup and window close.")
+    print("Extracted Tauri launcher passed fake quick play, WebView bootstrap IPC and window close.")
 
 
 if __name__ == "__main__":

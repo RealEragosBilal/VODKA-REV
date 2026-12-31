@@ -158,9 +158,19 @@ struct Bootstrap {
 #[tauri::command]
 async fn bootstrap(state: State<'_, Launcher>) -> Reply<Bootstrap> {
     let state = state.inner().clone();
-    async_runtime::spawn_blocking(move || load_bootstrap(&state))
-        .await
-        .map_err(|error| error.to_string())?
+    async_runtime::spawn_blocking(move || {
+        let result = load_bootstrap(&state);
+        // The isolated native smoke test sets this variable to prove that the
+        // WebView loaded and completed its first Tauri IPC bootstrap.
+        if result.is_ok()
+            && let Some(path) = std::env::var_os("VODKA_SMOKE_READY_FILE")
+        {
+            let _ = fs::write(path, b"ready");
+        }
+        result
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 fn load_bootstrap(state: &Launcher) -> Reply<Bootstrap> {
