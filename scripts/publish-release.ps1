@@ -23,10 +23,13 @@ function Get-ReleaseAssetPaths([string]$Directory) {
         $path = Join-Path $Directory $name
         $exists = Test-Path -LiteralPath $path -PathType Leaf
 
-        # Portable-only builds intentionally omit the NSIS installer. Treat it
-        # as optional only when both its checksum entry and file are absent.
-        if ($entries.Count -eq 0 -and -not $exists -and
-            $name -in @('VODKAREV-Setup.exe', 'vodka-linux-x86_64.tar.gz')) {
+        # A Linux archive is optional for Windows-only releases. Ignore stale
+        # files without a manifest entry so they can never be uploaded by accident.
+        if ($name -eq 'vodka-linux-x86_64.tar.gz' -and $entries.Count -eq 0) {
+            continue
+        }
+        # Portable-only builds intentionally omit the NSIS installer.
+        if ($name -eq 'VODKAREV-Setup.exe' -and $entries.Count -eq 0 -and -not $exists) {
             continue
         }
         if ($entries.Count -ne 1) {
