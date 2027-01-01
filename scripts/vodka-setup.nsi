@@ -1,6 +1,6 @@
 ; VODKA per-user Windows installer (NSIS 3.x / MUI2)
 ; Built by scripts\build-release.ps1 with:
-;   /DVERSION=x.y.z /DPAYLOAD=<staged-vodka-win64-dir> /DICON=<icon.ico> /DOUTFILE=<VODKA-Setup.exe>
+;   /DVERSION=x.y.z /DPAYLOAD=<staged-vodka-win64-dir> /DICON=<icon.ico> /DOUTFILE=<VODKAREV-Setup.exe>
 ;
 ; Installs into %LOCALAPPDATA%\VODKA (no admin / UAC required) so VODKA's
 ; built-in self-updater can update vodka-launcher.exe and vodka.exe in place.

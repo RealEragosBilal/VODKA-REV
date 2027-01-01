@@ -41,7 +41,7 @@ VODKA-REV is a high-performance standalone Windows x64 fork of larp, an Xbox Ser
 
 ## Quick start
 
-For a per-user Windows installation, download `VODKA-Setup.exe` and `SHA256SUMS.txt` from the same release. Compare the installer hash using `Get-FileHash -Algorithm SHA256 .\VODKA-Setup.exe` before running it. Choose a dedicated VODKA folder.
+For a per-user Windows installation, download `VODKAREV-Setup.exe` and `SHA256SUMS.txt` from the same release. Compare the installer hash using `Get-FileHash -Algorithm SHA256 .\VODKAREV-Setup.exe` before running it. Choose a dedicated VODKA folder.
 
 For a portable installation, download `vodka-win64.zip` and `SHA256SUMS.txt` from the same release. Compare the listed hash with the output of `Get-FileHash -Algorithm SHA256 .\vodka-win64.zip`, then extract the ZIP to a writable folder outside your game directory.
 

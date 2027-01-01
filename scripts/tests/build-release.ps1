@@ -148,10 +148,10 @@ version = "1.2.3"
         ForEach-Object { $_.FullName.Substring($fixture.Length).Replace('\', '/') }
     Set-FixtureFile '.git/info/exclude' (($baseline + '/dist/') -join "`n")
     foreach ($i in 1..7) { Set-FixtureFile "launcher/src-tauri/icons/icon-$i.png" 'draft' }
-    Set-FixtureFile 'dist/VODKA-Setup.exe' 'old installer'
+    Set-FixtureFile 'dist/VODKAREV-Setup.exe' 'old installer'
     Set-FixtureFile 'dist/vodka-win64.zip' 'old zip'
     Set-FixtureFile 'dist/vodka-win64/README.md' 'old folder'
-    $setup = Join-Path $fixture 'dist\VODKA-Setup.exe'
+    $setup = Join-Path $fixture 'dist\VODKAREV-Setup.exe'
     $zip = Join-Path $fixture 'dist\vodka-win64.zip'
     # A missing installer tool must be diagnosed before checking an absent
     # binary, even in a checkout whose name contains wildcard characters.
@@ -214,7 +214,7 @@ public class ManifestFixture {
         # Exercise the fresh build up to the same gate, entirely offline.
         & {
             $bin = Join-Path $fixture 'dist\tools'
-            Set-FixtureFile 'dist/tools/dxc.cmd' '@exit /b 0'
+            Set-FixtureFile 'dist/tools/dxc.cmd' "@echo DXC 1.9.2602.17`r`n@exit /b 0"
             function Set-Runner([string]$Name, [int]$ExitCode) {
                 $probe = '@>> "%~dp0ui.log" echo %* %CI% %COREPACK_ENABLE_DOWNLOAD_PROMPT%'
                 $check = '@if not "%npm_config_update_notifier%/%PNPM_UPDATE_NOTIFIER%"=="false/false" exit /b 26'
@@ -359,7 +359,7 @@ public class ManifestFixture {
         # A successful check with redirected stderr must reach the next gate.
         Set-FixtureFile 'dist/valid-key' 'ok'
         $handle = [IO.File]::Open($setup, 'Open', 'Read', 'None')
-        try { Assert-PackageFailure 'VODKA-Setup\.exe' @{} 2>&1 | Out-Null } finally { $handle.Dispose() }
+        try { Assert-PackageFailure 'VODKAREV-Setup\.exe' @{} 2>&1 | Out-Null } finally { $handle.Dispose() }
     } finally {
         Remove-Item -LiteralPath "Env:$sentinel" -ErrorAction SilentlyContinue
         Set-FixtureFile $runtime $id

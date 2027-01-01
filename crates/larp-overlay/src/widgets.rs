@@ -347,7 +347,8 @@ pub fn vram_bar(canvas: &mut Canvas, theme: &Theme, rect: Rect, vram: &Vram) {
     }
     // The pools and the driver's figure can come from different samples.
     let total: u128 = vram.pools.iter().map(|pool| u128::from(pool.bytes)).sum();
-    let scale = total.max(u128::from(vram.budget.max(vram.used))).max(1);
+    let scale = total.max(u128::from(vram.budget.max(vram.used)))
+        .max(u128::from(vram.physical.unwrap_or(0))).max(1);
     let position = |bytes: u128| rect.x + rect.width * (bytes.min(scale) as f32 / scale as f32);
     let limit = vram.target.filter(|&n| n > 0).unwrap_or(vram.budget);
     let warning = limit > 0 && vram.used > limit;
@@ -456,7 +457,7 @@ mod tests {
     fn over_target_usage_without_pools_keeps_the_marker_and_gap() {
         let theme = Theme::EMBER;
         let mut canvas = Canvas::new(Size::new(100.0, 16.0), 1.0, theme.bg);
-        let vram = Vram { budget: 100, target: Some(50), used: 80, pools: vec![] };
+        let vram = Vram { budget: 100, target: Some(50), used: 80, physical: None, pools: vec![] };
         vram_bar(&mut canvas, &theme, Rect::new(0.0, 4.0, 100.0, 8.0), &vram);
         let picture = canvas.finish(0.0);
         let row = &picture.pixels[8 * 100..];

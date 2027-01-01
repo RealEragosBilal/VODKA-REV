@@ -107,7 +107,7 @@ SHADER = re.compile(r"shader-replace/[0-9a-f]{16}\.(?:compute|pixel|vertex|mesh)
                     r"\.(?:dxil|views|interface|cbvs|srvs|tsrvs|tuavs)")
 OD = "shader-replace/nvidia-od/191ecaed66eea3b1.compute.dxil"
 ZIP = "vodka-win64.zip"
-SETUP = "VODKA-Setup.exe"
+SETUP = "VODKAREV-Setup.exe"
 OPTIONAL = "vodka-linux-x86_64.tar.gz"
 
 def prologue_samples(rows):

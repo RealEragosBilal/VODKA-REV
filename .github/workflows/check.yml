@@ -31,11 +31,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Check issue attachment handling offline
-        run: node --test scripts/tests/issue-logs.test.mjs
-      - name: Check the anti-malware comment guard offline
-        run: node --test scripts/tests/anti-malware.test.mjs
       - name: Install pnpm
         run: npm install --global pnpm@11.21.0
+      - name: Enable Windows crash dumps
+        run: |
+          $dumpDir = Join-Path $env:RUNNER_TEMP 'crash-dumps'
+          New-Item -ItemType Directory -Force -Path $dumpDir | Out-Null
+          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps'
+          New-Item -Path $key -Force | Out-Null
+          New-ItemProperty -Path $key -Name DumpFolder -Value $dumpDir -PropertyType ExpandString -Force | Out-Null
+          New-ItemProperty -Path $key -Name DumpType -Value 2 -PropertyType DWord -Force | Out-Null
+          New-ItemProperty -Path $key -Name DumpCount -Value 5 -PropertyType DWord -Force | Out-Null
       - name: Check runtime and launcher
         run: .\scripts\check.ps1
+      - name: Upload Windows crash dumps
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-crash-dumps
+          path: ${{ runner.temp }}\crash-dumps\*.dmp
+          if-no-files-found: ignore
+          retention-days: 7

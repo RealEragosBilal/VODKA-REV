@@ -132,8 +132,10 @@ pub fn settings_stats() -> (Option<f32>, Option<larp_overlay::Vram>) {
         let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
         settings_fps(&mut last, Instant::now(), crate::frame::current())
     };
-    let groups = crate::host::host().and_then(|h| h.video_memory_groups());
-    (fps, groups.map(|[local, _]| vram(local)))
+    let host = crate::host::host();
+    let groups = host.and_then(|h| h.video_memory_groups());
+    let physical = host.map_or(0, |h| h.adapter_memory());
+    (fps, groups.map(|[local, _]| vram(local, physical)))
 }
 
 fn settings_fps(last: &mut Option<(Instant, u64)>, now: Instant, frames: u64) -> Option<f32> {
@@ -154,11 +156,12 @@ fn settings_samples_only_the_intervals_while_open() {
     assert_eq!(sample(8500, 580), Some(40.0));
 }
 
-fn vram([budget, used, ..]: [u64; 4]) -> larp_overlay::Vram {
+fn vram([budget, used, ..]: [u64; 4], physical: u64) -> larp_overlay::Vram {
     larp_overlay::Vram {
         used,
         target: crate::cardmem::figures().map(|f| f.target()),
         budget,
+        physical: (physical > 0).then_some(physical),
         pools: pools(&crate::hostmem::now(), used),
     }
 }
@@ -720,14 +723,16 @@ mod sampler {
 
         fn full(&self) -> Full {
             let copied = f32::from_bits(COPIED.load(Ordering::Relaxed));
-            let groups = crate::host::host().and_then(|h| h.video_memory_groups());
+            let host = crate::host::host();
+            let groups = host.and_then(|h| h.video_memory_groups());
+            let physical = host.map_or(0, |h| h.adapter_memory());
             Full {
                 gpu_percent: super::gpu_busy(),
                 copied_mb: copied.is_finite().then_some(copied),
                 cpu: super::cpu_percent(),
                 ram: crate::host::private_resident(),
                 ram_total: physical_ram(),
-                vram: groups.map(|[local, _]| super::vram(local)),
+                vram: groups.map(|[local, _]| super::vram(local, physical)),
                 shared: groups.and_then(|[_, [budget, used, ..]]| (used >= 1 << 29).then_some((used, budget))),
                 frame_warp: crate::framewarp::overlay_stats().map(frame_warp),
                 pipelines: pipelines(crate::pipeline::host_counts()),
