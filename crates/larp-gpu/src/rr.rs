@@ -1049,6 +1049,10 @@ mod tests {
         if crate::descriptor::stage::run_isolated("rr::tests::gather_clears_stale_gap_even_when_rr_is_off") {
             return;
         }
+        if crate::host::host().is_none() {
+            eprintln!("skipping D3D12 gather test: no usable D3D12 device");
+            return;
+        }
         let list = crate::host::host().expect("D3D12 device").new_list().unwrap();
         ASKED_OVERRIDE.store(1, Relaxed);
         STALE_GAP.set(Some(5));
