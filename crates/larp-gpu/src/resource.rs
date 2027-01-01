@@ -4230,6 +4230,10 @@ pub(crate) mod placed_unmap_tests {
         ) {
             return;
         }
+        if crate::host::host().is_none() {
+            eprintln!("skipping placed texture test: no usable D3D12 device");
+            return;
+        }
         let memory = Box::new([0u8; 256]);
         let at = memory.as_ptr() as u64;
         let first = anchor(at);
